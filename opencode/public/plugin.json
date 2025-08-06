@@ -1,46 +1,60 @@
 {
-  "main": "index.html",
-  "preload": "preload/services.js",
+  "pluginName": "项目快速打开",
+  "description": "快速扫描和打开项目代码",
+  "author": "OpenCode Team",
+  "homepage": "https://github.com/opencode/utools-opencode",
+  "version": "1.0.0",
   "logo": "logo.png",
-  "development": {
-    "main": "http://localhost:5173"
-  },
+  "preload": "preload/services.js",
   "features": [
     {
-      "code": "hello",
-      "explain": "这是插件应用的第一个功能",
+      "code": "opencode",
+      "explain": "快速打开项目代码",
       "cmds": [
-        "你好",
-        "hello"
+        "打开项目",
+        "open project",
+        "opencode",
+        "项目",
+        "project"
+      ]
+    },
+    {
+      "code": "settings",
+      "explain": "插件设置",
+      "cmds": [
+        "设置",
+        "settings",
+        "配置",
+        "config"
+      ]
+    },
+    {
+      "code": "hello",
+      "explain": "hello world",
+      "cmds": [
+        "hello",
+        "你好"
       ]
     },
     {
       "code": "read",
-      "explain": "功能指令+匹配指令示例，使用 node.js 能力读文件",
+      "explain": "读取文件",
       "cmds": [
-        "读文件",
-        {
-          "type": "files",
-          "fileType": "file",
-          "maxLength": 1,
-          "label": "读文件"
-        }
+        "read",
+        "读取"
       ]
     },
     {
       "code": "write",
-      "explain": "匹配指令示例，使用 node.js 能力写文件",
-      "mainHide": true,
+      "explain": "写入文件",
       "cmds": [
-        {
-          "type": "over",
-          "label": "保存为文件"
-        },
-        {
-          "type": "img",
-          "label": "保存为文件"
-        }
+        "write",
+        "写入"
       ]
     }
-  ]
+  ],
+  "development": {
+    "main": "http://localhost:5173/",
+    "preload": "preload/services.js"
+  }
 }
