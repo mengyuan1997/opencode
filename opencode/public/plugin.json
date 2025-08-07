@@ -19,37 +19,23 @@
       ]
     },
     {
-      "code": "settings",
-      "explain": "插件设置",
+      "code": "codeDir",
+      "explain": "选择项目目录",
       "cmds": [
-        "设置",
-        "settings",
-        "配置",
-        "config"
+        "codeDir",
+        "选择目录",
+        "项目目录",
+        "目录选择"
       ]
     },
     {
-      "code": "hello",
-      "explain": "hello world",
+      "code": "codeIde",
+      "explain": "编辑器设置",
       "cmds": [
-        "hello",
-        "你好"
-      ]
-    },
-    {
-      "code": "read",
-      "explain": "读取文件",
-      "cmds": [
-        "read",
-        "读取"
-      ]
-    },
-    {
-      "code": "write",
-      "explain": "写入文件",
-      "cmds": [
-        "write",
-        "写入"
+        "codeIde",
+        "编辑器设置",
+        "IDE设置",
+        "编辑器配置"
       ]
     }
   ],

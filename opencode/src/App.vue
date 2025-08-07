@@ -1,11 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import HelloWorld from './components/HelloWorld.vue'
-import Hello from './Hello/index.vue'
-import Read from './Read/index.vue'
-import Write from './Write/index.vue'
 import OpenCode from './OpenCode/index.vue'
-import Settings from './Settings/index.vue'
 
 const route = ref('')
 const enterAction = ref({})
@@ -28,24 +24,16 @@ onMounted(() => {
     <HelloWorld msg="Vite + Vue" />
   </template>
   
-  <template v-if="route === 'hello'">
-    <Hello :enterAction="enterAction"></Hello>
-  </template>
-  
-  <template v-if="route === 'read'">
-    <Read :enterAction="enterAction"></Read>
-  </template>
-  
-  <template v-if="route === 'write'">
-    <Write :enterAction="enterAction"></Write>
-  </template>
-  
   <template v-if="route === 'opencode'">
-    <OpenCode :enterAction="enterAction"></OpenCode>
+    <OpenCode :enterAction="enterAction" :initialView="'main'"></OpenCode>
   </template>
   
-  <template v-if="route === 'settings'">
-    <Settings :enterAction="enterAction"></Settings>
+  <template v-if="route === 'codeDir'">
+    <OpenCode :enterAction="enterAction" :initialView="'directory'"></OpenCode>
+  </template>
+  
+  <template v-if="route === 'codeIde'">
+    <OpenCode :enterAction="enterAction" :initialView="'editor'"></OpenCode>
   </template>
 </template>
 
