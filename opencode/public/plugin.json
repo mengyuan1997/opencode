@@ -54,7 +54,7 @@
     }
   ],
   "development": {
-    "main": "http://localhost:5173/",
+    "main": "http://localhost:8888/",
     "preload": "preload/services.js"
   }
 }

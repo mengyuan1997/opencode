@@ -495,6 +495,46 @@ const openProject = async (projectPath, editorPath) => {
   }
 }
 
+// 选择文件
+const selectFile = async () => {
+  try {
+    const result = await window.utools.showOpenDialog({
+      title: '选择编辑器可执行文件',
+      properties: ['openFile'],
+      filters: [
+        { name: '可执行文件', extensions: ['exe'] },
+        { name: '所有文件', extensions: ['*'] }
+      ]
+    })
+    
+    console.log('selectFile API 返回结果:', result)
+    
+    // 处理不同的返回格式
+    if (Array.isArray(result)) {
+      // 直接返回路径数组的情况
+      if (result.length > 0) {
+        return { success: true, path: result[0] }
+      } else {
+        return { success: false, error: 'canceled' }
+      }
+    } else if (result && typeof result === 'object') {
+      // 返回对象格式的情况
+      if (result.canceled) {
+        return { success: false, error: 'canceled' }
+      } else if (result.filePaths && result.filePaths.length > 0) {
+        return { success: true, path: result.filePaths[0] }
+      } else {
+        return { success: false, error: 'no file selected' }
+      }
+    } else {
+      return { success: false, error: 'unknown result format' }
+    }
+  } catch (error) {
+    console.error('选择文件失败:', error)
+    return { success: false, error: error.message }
+  }
+}
+
 // 选择目录
 const selectDirectory = async () => {
   try {
@@ -530,45 +570,6 @@ const selectDirectory = async () => {
   }
 }
 
-// 选择文件
-const selectFile = async (filters = []) => {
-  try {
-    const result = await utools.showOpenDialog({
-      properties: ['openFile'],
-      title: '选择文件',
-      filters: filters.length > 0 ? filters : [
-        { name: '可执行文件', extensions: ['exe', 'app', 'sh'] },
-        { name: '所有文件', extensions: ['*'] }
-      ]
-    })
-    
-    console.log('selectFile utools.showOpenDialog 返回结果:', result)
-    
-    // 兼容不同版本的 uTools API 返回格式
-    // 格式1: { canceled: boolean, filePaths: string[] }
-    // 格式2: string[] (直接返回路径数组)
-    
-    if (Array.isArray(result)) {
-      // 直接返回路径数组的情况
-      if (result.length > 0) {
-        return { success: true, path: result[0] }
-      }
-      return { success: false, error: '未选择文件' }
-    } else if (result && typeof result === 'object') {
-      // 返回对象的情况
-      if (!result.canceled && result.filePaths && result.filePaths.length > 0) {
-        return { success: true, path: result.filePaths[0] }
-      }
-      return { success: false, error: result.canceled ? '用户取消了选择' : '未选择文件' }
-    }
-    
-    return { success: false, error: '未选择文件' }
-  } catch (error) {
-    console.error('选择文件失败:', error)
-    return { success: false, error: error.message }
-  }
-}
-
 // 通过 window 对象向渲染进程注入 nodejs 能力
 window.services = {
   // 读文件
@@ -592,6 +593,7 @@ window.services = {
   
   // 项目相关
   scanProjects,
+  detectProjectType,
   openProject,
   selectDirectory,
   
