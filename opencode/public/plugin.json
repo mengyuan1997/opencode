@@ -1,46 +1,46 @@
 {
-  "pluginName": "项目快速打开",
-  "description": "快速扫描和打开项目代码",
-  "author": "OpenCode Team",
-  "homepage": "https://github.com/opencode/utools-opencode",
-  "version": "1.0.0",
-  "logo": "logo.png",
+  "main": "index.html",
   "preload": "preload/services.js",
+  "logo": "logo.png",
+  "development": {
+    "main": "http://localhost:5173"
+  },
   "features": [
     {
-      "code": "opencode",
-      "explain": "快速打开项目代码",
+      "code": "hello",
+      "explain": "这是插件应用的第一个功能",
       "cmds": [
-        "打开项目",
-        "open project",
-        "opencode",
-        "项目",
-        "project"
+        "你好",
+        "hello"
       ]
     },
     {
-      "code": "codeDir",
-      "explain": "选择项目目录",
+      "code": "read",
+      "explain": "功能指令+匹配指令示例，使用 node.js 能力读文件",
       "cmds": [
-        "codeDir",
-        "选择目录",
-        "项目目录",
-        "目录选择"
+        "读文件",
+        {
+          "type": "files",
+          "fileType": "file",
+          "maxLength": 1,
+          "label": "读文件"
+        }
       ]
     },
     {
-      "code": "codeIde",
-      "explain": "编辑器设置",
+      "code": "write",
+      "explain": "匹配指令示例，使用 node.js 能力写文件",
+      "mainHide": true,
       "cmds": [
-        "codeIde",
-        "编辑器设置",
-        "IDE设置",
-        "编辑器配置"
+        {
+          "type": "over",
+          "label": "保存为文件"
+        },
+        {
+          "type": "img",
+          "label": "保存为文件"
+        }
       ]
     }
-  ],
-  "development": {
-    "main": "http://localhost:8888/",
-    "preload": "preload/services.js"
-  }
+  ]
 }
