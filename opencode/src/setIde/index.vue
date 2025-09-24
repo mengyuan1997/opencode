@@ -38,6 +38,8 @@
   // 添加编辑器
   const addIde = () => {
     console.log("添加编辑器");
+    editRow.value = {};
+    isEdit.value = true;
   };
 
   // 编辑编辑器
@@ -53,27 +55,32 @@
     window.services.updateIdeList(JSON.stringify(ideList.value));
   };
 
-//   是否编辑
-let isEdit = ref(false);
-// 编辑的行
-let editRow = ref(null);
-// 保存
-const save = () => {
-  console.log("🚀 ~ save ~ editRow:", editRow.value)
-  ideList.value = ideList.value.map(item =>
-    item.id === editRow.value.id ? editRow.value : item
-  );
-  window.services.updateIdeList(JSON.stringify(ideList.value));
-  nextTick(() => {
+  //   是否编辑
+  let isEdit = ref(false);
+  // 编辑的行
+  let editRow = ref(null);
+  // 保存
+  const save = () => {
+    console.log("🚀 ~ save ~ editRow:", editRow.value);
+    if (editRow.value.id) {
+      ideList.value = ideList.value.map(item =>
+        item.id === editRow.value.id ? editRow.value : item
+      );
+      window.services.updateIdeList(JSON.stringify(ideList.value));
+    } else {
+      ideList.value.push(editRow.value);
+      window.services.updateIdeList(JSON.stringify(ideList.value));
+    }
+    nextTick(() => {
+      isEdit.value = false;
+      editRow.value = {};
+    });
+  };
+  // 取消
+  const cancel = () => {
     isEdit.value = false;
     editRow.value = {};
-  });
-}
-// 取消
-const cancel = () => {
-  isEdit.value = false;
-  editRow.value = {};
-}
+  };
 
   onMounted(() => {
     getIdeList();
@@ -116,28 +123,27 @@ const cancel = () => {
     </template>
   </div>
 
-<!-- 弹框 -->
- <el-dialog v-model="isEdit" title="编辑" width="60%" center>
+  <!-- 弹框 -->
+  <el-dialog v-model="isEdit" title="编辑" width="60%" center>
     <el-form :model="editRow" label-width="100px">
-        <el-form-item label="名称">
-            <el-input v-model="editRow.name" />
-        </el-form-item>
-        <el-form-item label="说明">
-            <el-input v-model="editRow.explanation" />
-        </el-form-item>
-        <el-form-item label="命令">
-            <el-input v-model="editRow.command" />
-        </el-form-item>
-        <el-form-item label="路径">
-            <el-input v-model="editRow.path" />
-        </el-form-item>
+      <el-form-item label="名称">
+        <el-input v-model="editRow.name" />
+      </el-form-item>
+      <el-form-item label="说明">
+        <el-input v-model="editRow.explanation" />
+      </el-form-item>
+      <el-form-item label="命令">
+        <el-input v-model="editRow.command" />
+      </el-form-item>
+      <el-form-item label="路径">
+        <el-input v-model="editRow.path" />
+      </el-form-item>
     </el-form>
     <template #footer>
-        <el-button type="primary" @click="save">保存</el-button>
-        <el-button @click="cancel">取消</el-button>
+      <el-button type="primary" @click="save">保存</el-button>
+      <el-button @click="cancel">取消</el-button>
     </template>
- </el-dialog>
-
+  </el-dialog>
 </template>
 <style lang="scss" scoped>
   .setIde {
