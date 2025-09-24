@@ -2,13 +2,14 @@
   import { onMounted, ref } from "vue";
   import setCodeDir from "./setCodeDir/index.vue";
   import setIde from "./setIde/index.vue";
+  import OpenCode from "./opencode/index.vue";
 
   const route = ref("");
   const enterAction = ref({});
 
   onMounted(() => {
     window.utools.onPluginEnter(action => {
-      console.log("🚀 ~ action:", action)
+      console.log("🚀 ~ action:", action);
       route.value = action.code;
       enterAction.value = action;
     });
@@ -27,8 +28,6 @@
   </template>
   <!-- opencode功能使用列表模式，不需要Vue组件渲染 -->
   <template v-if="route === 'opencode'">
-    <div style="display: none;">
-      <!-- opencode功能通过列表模式处理，此处不渲染内容 -->
-    </div>
+    <OpenCode :enterAction="enterAction"></OpenCode>
   </template>
 </template>
