@@ -1,5 +1,5 @@
 <script setup>
-  import { ref, onMounted } from "vue";
+  import { ref, onMounted, nextTick } from "vue";
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
@@ -33,16 +33,17 @@
       columnType: "line"
     },
     {
+      prop: "type",
+      label: "类型",
+      columnType: "line"
+    },
+    {
       prop: "path",
       label: "路径",
       width: 200,
       columnType: "slot"
     },
-    {
-      prop: "type",
-      label: "类型",
-      columnType: "line"
-    },
+
     {
       prop: "ide",
       label: "ide",
@@ -56,22 +57,43 @@
     }
   ]);
 
-
   // 打开目录
-  const openPath = (row) => {
+  const openPath = row => {
     window.services.openPath(row.path);
   };
   // 编辑
-  const edit = (row) => {
+  const edit = row => {
     console.log(row);
+    editRow.value = JSON.parse(JSON.stringify(row));
+    isEdit.value = true;
   };
   // 删除
-  const deleteItem = (row) => {
-    console.log(row);
+  const deleteItem = row => {
+    codeDirs.value = codeDirs.value.filter(item => item.path !== row.path);
+    window.services.updateCodeDirList(JSON.stringify(codeDirs.value));
   };
 
-  // 是否
+  // 是否编辑
+  let isEdit = ref(false);
+  // 编辑的行
+  let editRow = ref(null);
+  // 保存
+  const save = () => {
+    codeDirs.value = codeDirs.value.map(item =>
+      item.path === editRow.value.path ? editRow.value : item
+    );
+    window.services.updateCodeDirList(JSON.stringify(codeDirs.value));
 
+    nextTick(() => {
+      isEdit.value = false;
+      editRow.value = {};
+    });
+  };
+  // 取消
+  const cancel = () => {
+    isEdit.value = false;
+    editRow.value = {};
+  };
 
   onMounted(() => {
     getCodeDirList();
@@ -84,7 +106,11 @@
       <el-button type="primary" @click="openDir">添加代码目录</el-button>
       <el-button type="danger" @click="resetCodeDirList">重置</el-button>
     </div>
-    <el-empty description="暂无项目目录" v-if="codeDirs.length === 0" class="empty"  />
+    <el-empty
+      description="暂无项目目录"
+      v-if="codeDirs.length === 0"
+      class="empty"
+    />
 
     <template v-else>
       <ShowTable
@@ -101,12 +127,30 @@
         </template>
         <template #operationcolumn="{ scope }">
           <div class="operationRow">
-            <div class="edit" @click="edit(scope.row)">编辑</div>
-            <div class="delete" @click="deleteItem(scope.row)">删除</div>
+            <div class="edit" @click="edit(scope)">编辑</div>
+            <div class="delete" @click="deleteItem(scope)">删除</div>
           </div>
         </template>
       </ShowTable>
     </template>
+
+    <el-dialog v-model="isEdit" title="编辑" width="60%" center>
+      <el-form :model="editRow" label-width="100px">
+        <el-form-item label="名称">
+          <el-input v-model="editRow.name" />
+        </el-form-item>
+        <el-form-item label="类型">
+          <el-input v-model="editRow.type" />
+        </el-form-item>
+        <el-form-item label="路径">
+          <el-input v-model="editRow.path" disabled />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button type="primary" @click="save">保存</el-button>
+        <el-button @click="cancel">取消</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 <style lang="scss" scoped>
@@ -120,7 +164,7 @@
       margin-right: 20px;
       margin-bottom: 20px;
     }
-    .empty{
+    .empty {
       width: 100%;
     }
     .setCodeDirTable {
