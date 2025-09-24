@@ -95,8 +95,17 @@
     editRow.value = {};
   };
 
+  let ideList = ref([]);
+
+  // 获取本地编辑器
+  const getLocalIdeList = () => {
+    ideList.value = window.services.getIdeList() || [];
+    console.log("🚀 ~ getIdeList ~ ideList.value:", ideList.value);
+  };
+
   onMounted(() => {
     getCodeDirList();
+    getLocalIdeList();
   });
 </script>
 
@@ -144,6 +153,16 @@
         </el-form-item>
         <el-form-item label="路径">
           <el-input v-model="editRow.path" disabled />
+        </el-form-item>
+        <el-form-item label="默认ied">
+          <el-select v-model="editRow.ide" placeholder="请选择默认ied">
+            <el-option
+              v-for="item in ideList"
+              :key="item.id"
+              :label="item.name"
+              :value="item.command"
+            />
+          </el-select>
         </el-form-item>
       </el-form>
       <template #footer>
