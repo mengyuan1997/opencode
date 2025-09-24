@@ -1,1 +1,17 @@
-{}
+{
+    "opencode/public/preload/tools/setCodeDir.js": {
+        "description": "设置代码目录相关"
+    },
+    "opencode/public/preload/tools/uuid.js": {
+        "description": "生成uuid"
+    },
+    "opencode/public/preload/tools/setIde.js": {
+        "description": "设置ide相关"
+    },
+    "opencode/src/setCodeDir": {
+        "description": "设置代码目录相关"
+    },
+    "opencode/src/setIde": {
+        "description": "设置ide相关"
+    }
+}

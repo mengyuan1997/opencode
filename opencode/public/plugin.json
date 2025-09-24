@@ -12,9 +12,16 @@
   "features": [
     {
       "code": "setCodeDir",
-      "explain": "这是插件应用的第一个功能",
+      "explain": "设置代码目录",
       "cmds": [
         "setCodeDir"
+      ]
+    },
+    {
+      "code": "setIde",
+      "explain": "设置本地编辑器",
+      "cmds": [
+        "setIde"
       ]
     }
 

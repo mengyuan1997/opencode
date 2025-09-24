@@ -1,6 +1,7 @@
 <script lang="ts" setup>
   import { onMounted, ref } from "vue";
   import setCodeDir from "./setCodeDir/index.vue";
+  import setIde from "./setIde/index.vue";
 
   const route = ref("");
   const enterAction = ref({});
@@ -18,7 +19,10 @@
 </script>
 
 <template>
-  <!-- <template v-if="route === 'setCodeDir'"> -->
+  <template v-if="route === 'setCodeDir'">
     <setCodeDir :enterAction="enterAction"></setCodeDir>
-  <!-- </template> -->
+  </template>
+  <template v-if="route === 'setIde'">
+    <setIde :enterAction="enterAction"></setIde>
+  </template>
 </template>
