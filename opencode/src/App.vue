@@ -25,4 +25,10 @@
   <template v-if="route === 'setIde'">
     <setIde :enterAction="enterAction"></setIde>
   </template>
+  <!-- opencode功能使用列表模式，不需要Vue组件渲染 -->
+  <template v-if="route === 'opencode'">
+    <div style="display: none;">
+      <!-- opencode功能通过列表模式处理，此处不渲染内容 -->
+    </div>
+  </template>
 </template>

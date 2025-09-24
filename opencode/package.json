@@ -5,6 +5,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
     "element-plus": "^2.11.3",
     "unplugin-auto-import": "^20.2.0",
     "v3-elp-ui": "^0.0.14",
