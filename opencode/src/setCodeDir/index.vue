@@ -1,5 +1,5 @@
 <script setup>
-  import { ref, onMounted, nextTick } from "vue";
+import { ElMessage } from 'element-plus'
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
@@ -10,7 +10,13 @@
     });
     if (dirPath && dirPath.length > 0) {
       const result = window.services.readDir(dirPath[0]);
+      console.log("🚀 ~ openDir ~ result:", result)
       codeDirs.value = result;
+      let message = result.length > 0 ? `添加项目目录成功，共${result.length}个` : `未找到项目目录`;
+      ElMessage({
+        message,
+        type: result.length > 0 ? "success" : "error"
+      });
     }
   };
 

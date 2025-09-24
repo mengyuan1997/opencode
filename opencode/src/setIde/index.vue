@@ -7,6 +7,11 @@
       columnType: "line"
     },
     {
+      prop: "command",
+      label: "命令",
+      columnType: "line"
+    },
+    {
       prop: "explanation",
       label: "说明",
       columnType: "line"
