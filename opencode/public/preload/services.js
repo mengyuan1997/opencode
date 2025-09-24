@@ -54,14 +54,27 @@ window.services = {
 
     // 获取之前本地存储的目录
     let oldCodeDirList = utools.dbStorage.getItem("codeDirList") || [];
-    // 目录去重
-    codeDirList = [...new Set([...codeDirList, ...oldCodeDirList])];
+    let newCodeDirList = oldCodeDirList;
+
+    if (oldCodeDirList.length > 0) {
+      codeDirList.map(item => {
+        let isExists = oldCodeDirList.filter(
+          oldItem => oldItem.path === item.path
+        );
+        console.log("🚀 ~ readDir ~ isExists:", isExists)
+        if (isExists.length === 0) {
+          newCodeDirList.push(item);
+        }
+      });
+    } else {
+      newCodeDirList = codeDirList;
+    }
 
     // 将数据绑存到数据库中
-    utools.dbStorage.setItem("codeDirList", codeDirList);
-    console.log("项目目录:", codeDirList);
+    utools.dbStorage.setItem("codeDirList", newCodeDirList);
+    console.log("项目目录:", newCodeDirList);
 
-    return codeDirList;
+    return newCodeDirList;
   },
   // 获取本地的code目录
   getCodeDirList() {
@@ -69,10 +82,26 @@ window.services = {
     console.log("🚀 ~ getCodeDirList ~ codeDirList:", codeDirList);
     return codeDirList;
   },
-  // 更新本地存储的项目信息
+  // 打开本地目录
+  openPath(path) {
+    utools.shellShowItemInFolder(path);
+  },
+  // 更新某一项
   updateCodeDirList(codeItem) {
     console.log("🚀 ~ updateCodeDirList ~ codeItem:", codeItem);
+    let codeDirList = utools.dbStorage.getItem("codeDirList");
+    codeDirList = codeDirList.map(item =>
+      item.path === codeItem.path ? codeItem : item
+    );
+    utools.dbStorage.setItem("codeDirList", codeDirList);
   },
+  // 删除某一项
+  deleteCodeDirList(codeItem) {
+    let codeDirList = utools.dbStorage.getItem("codeDirList");
+    codeDirList = codeDirList.filter(item => item.path !== codeItem.path);
+    utools.dbStorage.setItem("codeDirList", codeDirList);
+  },
+
   // 删除本地存储的项目信息
   deleteCodeDirList() {
     utools.dbStorage.removeItem("codeDirList");
