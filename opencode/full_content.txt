@@ -1,0 +1,295 @@
+/**
+ * 设置本地编辑�? */
+const fs = require("node:fs");
+const path = require("node:path");
+const { execSync } = require("child_process");
+
+const COMMON_IDE_PATHS = {
+  // Windows
+  "Visual Studio Code": [
+    "C:/Users/*/AppData/Local/Programs/Microsoft VS Code/Code.exe",
+    "C:/Program Files/Microsoft VS Code/Code.exe",
+    "C:/Program Files (x86)/Microsoft VS Code/Code.exe",
+    "C:/Users/*/AppData/Local/Programs/Microsoft VS Code Insiders/Code.exe"
+  ],
+  "Visual Studio": [
+    "C:/Program Files (x86)/Microsoft Visual Studio/*/Community/Common7/IDE/devenv.exe",
+    "C:/Program Files/Microsoft Visual Studio/*/Community/Common7/IDE/devenv.exe"
+  ],
+  "IntelliJ IDEA": [
+    "C:/Program Files/JetBrains/IntelliJ IDEA */bin/idea64.exe",
+    "C:/Users/*/AppData/Roaming/JetBrains/IntelliJ IDEA */bin/idea64.exe"
+  ],
+  "PyCharm": [
+    "C:/Program Files/JetBrains/PyCharm */bin/pycharm64.exe",
+    "C:/Users/*/AppData/Roaming/JetBrains/PyCharm */bin/pycharm64.exe"
+  ],
+  "WebStorm": [
+    "C:/Program Files/JetBrains/WebStorm */bin/webstorm64.exe",
+    "C:/Users/*/AppData/Roaming/JetBrains/WebStorm */bin/webstorm64.exe"
+  ],
+  "Sublime Text": [
+    "C:/Program Files/Sublime Text */sublime_text.exe",
+    "C:/Program Files (x86)/Sublime Text */sublime_text.exe"
+  ],
+  "Atom": [
+    "C:/Users/*/AppData/Local/atom/atom.exe",
+    "C:/Users/*/AppData/Local/Atom/Atom.exe"
+  ],
+  "Notepad++": [
+    "C:/Program Files/Notepad++/notepad++.exe",
+    "C:/Program Files (x86)/Notepad++/notepad++.exe"
+  ],
+  
+  // macOS
+  "Visual Studio Code": [
+    "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code",
+    "/Applications/Visual Studio Code - Insiders.app/Contents/Resources/app/bin/code"
+  ],
+  "Xcode": [
+    "/Applications/Xcode.app/Contents/MacOS/Xcode"
+  ],
+  "IntelliJ IDEA": [
+    "/Applications/IntelliJ\ IDEA*.app/Contents/MacOS/idea",
+    "/Users/*/Applications/IntelliJ\ IDEA*.app/Contents/MacOS/idea"
+  ],
+  "PyCharm": [
+    "/Applications/PyCharm*.app/Contents/MacOS/pycharm",
+    "/Users/*/Applications/PyCharm*.app/Contents/MacOS/pycharm"
+  ],
+  "WebStorm": [
+    "/Applications/WebStorm*.app/Contents/MacOS/webstorm",
+    "/Users/*/Applications/WebStorm*.app/Contents/MacOS/webstorm"
+  ],
+  
+  // Linux
+  "Visual Studio Code": [
+    "/usr/share/code/bin/code",
+    "/usr/bin/code",
+    "/opt/visual-studio-code/bin/code",
+    "/home/*/vscode/bin/code"
+  ],
+  "Sublime Text": [
+    "/usr/bin/subl",
+    "/opt/sublime_text/sublime_text",
+    "/usr/local/bin/sublime_text"
+  ],
+  "Vim": [
+    "/usr/bin/vim",
+    "/bin/vim",
+    "/usr/local/bin/vim"
+  ],
+  "Neovim": [
+    "/usr/bin/nvim",
+    "/usr/local/bin/nvim"
+  ],
+  "Nano": [
+    "/usr/bin/nano",
+    "/bin/nano"
+  ]
+};
+
+const IDE_EXECUTABLES = {
+  // Windows executables
+  "Visual Studio Code": "Code.exe",
+  "Visual Studio": "devenv.exe",
+  "IntelliJ IDEA": "idea64.exe",
+  "PyCharm": "pycharm64.exe",
+  "WebStorm": "webstorm64.exe",
+  "Sublime Text": "sublime_text.exe",
+  "Atom": "atom.exe",
+  "Notepad++": "notepad++.exe",
+  "Android Studio": "studio64.exe",
+  "Eclipse": "eclipse.exe",
+  
+  // macOS executables
+  "Xcode": "Xcode",
+  "Visual Studio Code": "code",
+  
+  // Linux executables
+  "Vim": "vim",
+  "Neovim": "nvim",
+  "Nano": "nano",
+  "Emacs": "emacs"
+};
+
+// 获取本地编辑�?const getIdeList = () => {
+  const detectedIdes = [];
+  const os = process.platform;
+
+  // Check common IDE paths
+  Object.keys(COMMON_IDE_PATHS).forEach(ideName => {
+    const paths = COMMON_IDE_PATHS[ideName];
+    
+    for (const pathPattern of paths) {
+      try {
+        // On Windows, we might need to expand wildcards
+        if (os === "win32") {
+          const expandedPaths = expandWindowsGlob(pathPattern);
+          for (const expandedPath of expandedPaths) {
+            if (fs.existsSync(expandedPath)) {
+              const ideEntry = {
+                id: generateId(),
+                name: ideName,
+                path: expandedPath,
+                explanation: `${ideName} detected in common installation path`
+              };
+              if (!detectedIdes.some(item => item.name === ideName)) {
+                detectedIdes.push(ideEntry);
+              }
+              break; // Found one, no need to check other paths for this IDE
+            }
+          }
+        } else {
+          // For Unix-like systems, just check if path exists
+          if (fs.existsSync(pathPattern)) {
+            const ideEntry = {
+              id: generateId(),
+              name: ideName,
+              path: pathPattern,
+              explanation: `${ideName} detected in common installation path`
+            };
+            if (!detectedIdes.some(item => item.name === ideName)) {
+              detectedIdes.push(ideEntry);
+            }
+            break; // Found one, no need to check other paths for this IDE
+          }
+        }
+      } catch (error) {
+        // Continue to next path if current one fails
+        continue;
+      }
+    }
+  });
+
+  // Check PATH environment variable for common executables
+  const pathEnv = process.env.PATH || "";
+  const pathDirs = pathEnv.split(path.delimiter);
+
+  Object.keys(IDE_EXECUTABLES).forEach(ideName => {
+    const executable = IDE_EXECUTABLES[ideName];
+    
+    for (const dir of pathDirs) {
+      try {
+        const exePath = path.join(dir, executable);
+        if (fs.existsSync(exePath)) {
+          const ideEntry = {
+            id: generateId(),
+            name: ideName,
+            path: exePath,
+            explanation: `${ideName} detected in PATH`
+          };
+          if (!detectedIdes.some(item => item.name === ideName)) {
+            detectedIdes.push(ideEntry);
+          }
+          break; // Found in PATH, no need to continue searching
+        }
+      } catch (error) {
+        // Continue to next directory if current one fails
+        continue;
+      }
+    }
+  });
+
+  // Check for VSCode specifically using which/where command
+  try {
+    let codePath = "";
+    if (os === "win32") {
+      codePath = execSync("where code", { encoding: "utf8" }).trim();
+    } else {
+      codePath = execSync("which code", { encoding: "utf8" }).trim();
+    }
+
+    if (codePath && !codePath.includes("not found")) {
+      const ideEntry = {
+        id: generateId(),
+        name: "Visual Studio Code",
+        path: codePath,
+        explanation: "VS Code detected via command line"
+      };
+      if (!detectedIdes.some(item => item.name === "Visual Studio Code")) {
+        detectedIdes.push(ideEntry);
+      }
+    }
+  } catch (error) {
+    // VS Code not found via command line, continue
+  }
+
+  // Check for Git Bash on Windows
+  if (os === "win32") {
+    const gitBashPaths = [
+      "C:/Program Files/Git/bin/bash.exe",
+      "C:/Program Files (x86)/Git/bin/bash.exe",
+      "C:/Users/*/AppData/Local/Programs/Git/bin/bash.exe"
+    ];
+    
+    for (const gitBashPath of gitBashPaths) {
+      const expandedPaths = expandWindowsGlob(gitBashPath);
+      for (const expandedPath of expandedPaths) {
+        if (fs.existsSync(expandedPath)) {
+          const ideEntry = {
+            id: generateId(),
+            name: "Git Bash",
+            path: expandedPath,
+            explanation: "Git Bash detected in common installation path"
+          };
+          if (!detectedIdes.some(item => item.name === "Git Bash")) {
+            detectedIdes.push(ideEntry);
+          }
+          break;
+        }
+      }
+    }
+  }
+
+  return detectedIdes;
+};
+
+// Helper function to expand Windows glob patterns (simplified)
+function expandWindowsGlob(globPattern) {
+  if (!globPattern.includes("*") && !globPattern.includes("?")) {
+    return [globPattern];
+  }
+
+  const parts = globPattern.split(/[\/]/);
+  const results = [""];
+  
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    const newResults = [];
+    
+    if (part === "*") {
+      for (const result of results) {
+        const dirPath = result === "" ? "" : result;
+        try {
+          const dirContents = fs.readdirSync(dirPath || ".");
+          for (const item of dirContents) {
+            if (fs.statSync(path.join(dirPath, item)).isDirectory()) {
+              newResults.push(path.join(dirPath, item).replace(/\\/g, "/"));
+            }
+          }
+        } catch (error) {
+          // Ignore error and continue
+        }
+      }
+    } else {
+      for (const result of results) {
+        newResults.push(path.join(result, part).replace(/\/g, "/"));
+      }
+    }
+    
+    results.length = 0;
+    results.push(...newResults);
+  }
+  
+  return results;
+}
+
+// Helper function to generate unique IDs
+function generateId() {
+  return 'ide-' + Math.random().toString(36).substr(2, 9);
+}
+
+module.exports = {
+  getIdeList
+}

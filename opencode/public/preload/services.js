@@ -6,7 +6,12 @@ const {
   deleteCodeDirList
 } = require("./tools/setCodeDir");
 
-const {getIdeList} = require("./tools/setIde");
+const {
+  getLocalIdeList,
+  getIdeList,
+  updateIdeList,
+  resetIdeList
+} = require("./tools/setIde");
 
 // 通过 window 对象向渲染进程注入 nodejs 能力
 window.services = {
@@ -20,6 +25,12 @@ window.services = {
   updateCodeDirList,
   // 删除代码目录
   deleteCodeDirList,
+  // 检测安装的编辑器
+  getLocalIdeList,
   // 获取本地编辑器
-  getIdeList
+  getIdeList,
+  // 更新编辑器
+  updateIdeList,
+  // 重置编辑器
+  resetIdeList
 };
