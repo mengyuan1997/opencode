@@ -4,7 +4,7 @@
   const codeDirs = ref([]);
   // 选择目录
   const openDir = () => {
-    let codeDirsOld = codeDirs.value.length
+    let codeDirsOld = codeDirs.value.length;
     const dirPath = window.utools.showOpenDialog({
       title: "选择文件夹",
       properties: ["openDirectory"]
@@ -89,14 +89,17 @@
   let editRow = ref(null);
   // 保存
   const save = () => {
-    let ideName = ideList.value.find(
-      item => item.command === editRow.value.ide
-    ).name;
-    let ideId = ideList.value.find(
-      item => item.command === editRow.value.ide
-    ).id;
-    editRow.value.ideName = ideName;
-    editRow.value.ideId = ideId;
+    if (editRow.value.ide) {
+      let ideName = ideList.value.find(
+        item => item.command === editRow.value.ide
+      ).name;
+      let ideId = ideList.value.find(
+        item => item.command === editRow.value.ide
+      ).id;
+      editRow.value.ideName = ideName;
+      editRow.value.ideId = ideId;
+    }
+
     codeDirs.value = codeDirs.value.map(item =>
       item.path === editRow.value.path ? editRow.value : item
     );
@@ -174,7 +177,14 @@
           <el-input v-model="editRow.path" disabled />
         </el-form-item>
         <el-form-item label="默认ied">
-          <el-select v-model="editRow.ide" placeholder="请选择默认ied">
+          <el-select
+            v-model="editRow.ide"
+            placeholder="请选择默认ied"
+            popper-class="ideSelect"
+            clearable
+            no-data-text="暂无对应编辑器"
+            filterable
+          >
             <el-option
               v-for="item in ideList"
               :key="item.id"
@@ -202,7 +212,7 @@
       float: right;
       box-sizing: border-box;
       height: 60px;
-      padding:0 20px;
+      padding: 0 20px;
       box-sizing: border-box;
     }
     .empty {
@@ -229,5 +239,10 @@
         }
       }
     }
+  }
+</style>
+<style>
+  .ideSelect {
+    height: 160px !important;
   }
 </style>
