@@ -1,124 +1,127 @@
-# Project Context for Qwen Code
+# Qwen Code 项目上下文
 
-## Project Overview
+## 项目概述
 
-This is a uTools plugin project built with Vue 3 and Vite. The plugin is designed to help users quickly open local projects by managing scattered project directories and automatically detecting installed code editors.
+这是一个使用 Vue 3 和 Vite 构建的 uTools 插件项目。该插件旨在通过管理分散的项目目录并自动检测已安装的代码编辑器，帮助用户快速打开本地项目。
 
-### Project Purpose
-The main goal is to create a uTools plugin that allows users to:
-1. Add and manage multiple project folders
-2. Automatically identify projects within these folders
-3. Detect installed code editors on the system
-4. Open projects with selected editors through uTools
+### 项目目的
+主要目标是创建一个 uTools 插件，允许用户：
+1. 添加和管理多个项目文件夹
+2. 自动识别这些文件夹中的项目
+3. 检测系统上安装的代码编辑器
+4. 通过 uTools 使用选定的编辑器打开项目
 
-### Technologies Used
-- **Vue 3**: Frontend framework with Composition API
-- **Vite**: Build tool and development server
-- **uTools API**: Plugin integration with uTools platform
-- **Element Plus**: UI component library
-- **v3-elp-ui**: Additional UI components
-- **JavaScript/TypeScript**: Primary programming languages
-- **SASS**: CSS preprocessor for styling
+### 使用的技术
+- **Vue 3**: 具有组合式 API 的前端框架
+- **Vite**: 构建工具和开发服务器
+- **uTools API**: 与 uTools 平台集成的插件
+- **Element Plus**: UI 组件库
+- **v3-elp-ui**: 额外的 UI 组件
+- **JavaScript/TypeScript**: 主要编程语言
+- **SASS**: 用于样式的 CSS 预处理器
 
 ## Project Structure
 
 ```
 opencode/
 ├── public/
-│   ├── plugin.json          # uTools plugin configuration
+│   ├── plugin.json          # uTools 插件配置
 │   ├── preload/
-│   │   ├── services.js      # Node.js services for file operations
+│   │   ├── services.js      # 文件操作的 Node.js 服务
 │   │   └── tools/
-│   │       ├── setCodeDir.js # Code directory management functions
-│   │       ├── setIde.js     # IDE management functions (currently empty)
-│   │       └── uuid.js       # UUID generation utility
-│   └── logo.png             # Plugin logo
+│   │       ├── setCodeDir.js # 代码目录管理函数
+│   │       ├── setIde.js     # 具有检测和存储功能的IDE管理函数
+│   │       └── uuid.js       # UUID生成工具
+│   └── logo.png             # 插件logo
 ├── src/
-│   ├── main.js              # Application entry point
-│   ├── main.css             # Global styles
-│   ├── App.vue              # Main Vue component
+│   ├── main.js              # 应用入口
+│   ├── main.css             # 全局样式
+│   ├── App.vue              # 主Vue组件
 │   ├── setCodeDir/
-│   │   └── index.vue        # Project directory management component
+│   │   └── index.vue        # 项目目录管理组件
 │   └── setIde/
-│       └── index.vue        # Editor management component
-├── index.html               # HTML entry point
-├── vite.config.js           # Vite configuration
-└── package.json             # Project dependencies and scripts
+│       └── index.vue        # 编辑器管理组件
+├── index.html               # HTML入口
+├── vite.config.js           # Vite配置
+└── package.json             # 项目依赖和脚本
 ```
 
 ## Key Configuration Files
 
 ### plugin.json
-Located in `public/plugin.json`, this file configures the uTools plugin:
-- Main entry point: `index.html`
-- Preload script: `preload/services.js`
-- Features: Defines the "setCodeDir" and "setIde" features
-- Development mode: Runs on `http://localhost:5173`
+位于 `public/plugin.json`，此文件配置 uTools 插件：
+- 主入口点：`index.html`
+- 预加载脚本：`preload/services.js`
+- 功能：定义 "setCodeDir" 和 "setIde" 功能
+- 开发模式：在 `http://localhost:5173` 上运行
 
-### Vite Configuration
-Located in `vite.config.js`, configured for Vue plugin with `base: './'` for relative paths.
+### Vite 配置
+位于 `vite.config.js`，为 Vue 插件配置，使用 `base: './'` 以支持相对路径。
 
-## Development Commands
+## 开发命令
 
 ```bash
-# Development
-npm run dev     # Start development server with Vite
+# 开发
+npm run dev     # 启动 Vite 开发服务器
 
-# Build
-npm run build   # Build the project with Vite
+# 构建
+npm run build   # 使用 Vite 构建项目
 ```
 
 ## Current Implementation Status
 
 ### Completed Features
-1. Basic uTools plugin structure
-2. Directory selection functionality using `window.utools.showOpenDialog`
-3. File system operations through preload services
-4. Vue 3 + Vite development setup
-5. Project detection based on presence of `.git` or `src` directories
-6. Database storage using `utools.dbStorage` for project and IDE information
-7. UI components for project directory management with Element Plus
+1. 基础uTools插件结构
+2. 使用 `window.utools.showOpenDialog` 的目录选择功能
+3. 通过预加载服务进行文件系统操作
+4. Vue 3 + Vite 开发设置
+5. 基于 `.git` 或 `src` 目录的项目检测
+6. 使用 `utools.dbStorage` 进行项目和IDE信息的数据库存储
+7. 使用Element Plus的项目目录管理UI组件
+8. 在Windows、macOS和Linux上自动检测已安装的代码编辑器
+9. 编辑器管理，支持添加、编辑、删除和设置默认编辑器
+10. 与uTools搜索功能集成，快速访问项目
 
 ### Current Components
-- **App.vue**: Main application component that handles plugin enter/exit events
-- **setCodeDir/index.vue**: Component for selecting and reading directories, with operations to add, edit, delete projects
-- **setIde/index.vue**: Component for managing editors (currently basic implementation)
-- **preload/services.js**: Node.js services for file system operations
-- **preload/tools/setCodeDir.js**: Functions for managing code directories including reading, storing, and updating
-- **preload/tools/setIde.js**: Functions for managing IDEs (currently empty)
-- **preload/tools/uuid.js**: Utility for generating UUIDs
+- **App.vue**: 主应用组件，处理插件进入/退出事件
+- **setCodeDir/index.vue**: 用于选择和读取目录的组件，具有添加、编辑、删除项目功能
+- **setIde/index.vue**: 编辑器管理组件，具有检测、添加和默认选择功能
+- **preload/services.js**: 用于文件系统操作的Node.js服务
+- **preload/tools/setCodeDir.js**: 管理代码目录的函数，包含读取、存储和更新
+- **preload/tools/setIde.js**: 管理IDE的函数，包含检测、存储和默认选择
+- **preload/tools/uuid.js**: 生成UUID的工具
 
-## Development Conventions
+## 开发规范
 
-1. **Vue 3 Composition API**: Using `setup` syntax in Vue components with TypeScript
-2. **uTools Integration**: Using `window.utools` API for plugin functionality
-3. **Node.js Preload**: File operations are handled in the preload script with CommonJS
-4. **CSS Styling**: Using scoped SASS/SCSS for component styling
-5. **Element Plus UI**: Using Element Plus components for UI elements
-6. **Database Storage**: Using `utools.dbStorage` for persistent data storage
+1. **Vue 3 组合式 API**: 在 Vue 组件中使用 TypeScript 的 `setup` 语法
+2. **uTools 集成**: 使用 `window.utools` API 实现插件功能
+3. **Node.js 预加载**: 文件操作在预加载脚本中使用 CommonJS 处理
+4. **CSS 样式**: 使用作用域 SASS/SCSS 进行组件样式设置
+5. **Element Plus UI**: 使用 Element Plus 组件作为 UI 元素
+6. **数据库存储**: 使用 `utools.dbStorage` 进行持久数据存储
 
 ## Next Development Steps
 
-Based on the current implementation and requirements, the next steps include:
-1. ~Implementing auto-detection of installed code editors (completed)~
-2. Enhancing project identification logic to support more project types
-3. Adding editor selection functionality to projects
-4. Implementing project search and filtering capabilities
-5. Adding custom editor management functionality
-6. Integrating with uTools search functionality
-7. Adding the ability to open projects with selected editors
+基于当前实现和需求，下一步包括：
+1. ~实现已安装代码编辑器的自动检测（已完成）~
+2. 增强项目识别逻辑以支持更多项目类型
+3. ~向项目添加编辑器选择功能（已完成）~
+4. 实现项目搜索和过滤功能
+5. ~添加自定义编辑器管理功能（已完成）~
+6. ~与uTools搜索功能集成（已完成）~
+7. ~添加使用选定编辑器打开项目的能力（已完成）~
 
-## Requirements Summary
+## 需求总结
 
-The plugin should:
-1. Allow adding multiple project folders
-2. Auto-identify projects in added folders (currently detects based on .git or src folders)
-3. Detect installed editors and allow custom editor management
-4. Integrate with uTools search (`opencode` keyword)
-5. Show editor list with default editor prioritized
-6. Open projects with selected editors
+插件应该：
+1. 允许添加多个项目文件夹
+2. 自动识别添加的文件夹中的项目（当前基于 .git 或 src 文件夹检测）
+3. 检测已安装的编辑器并允许自定义编辑器管理
+4. 与 uTools 搜索集成（`opencode` 关键词）
+5. 显示编辑器列表，优先显示默认编辑器
+6. 使用选定的编辑器打开项目
 
-## Reference Plugins
+## 参考插件
 
 1. https://github.com/mohuishou/utools
 2. https://github.com/cheetah-extension/cheetah-for-utools
