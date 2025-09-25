@@ -22,7 +22,8 @@ const readDir = dir => {
           name: "",
           type: "",
           ide: "",
-          ideName:""
+          ideName:"",
+          ideId:""
         });
         return; // Stop recursion for this branch
       }
@@ -35,7 +36,8 @@ const readDir = dir => {
           name: "",
           type: "",
           ide: "",
-          ideName: ""
+          ideName: "",
+          ideId: ""
         });
         return; // Stop recursion for this branch
       }

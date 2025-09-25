@@ -85,6 +85,7 @@
   // 打开项目
   const openCode = item => {
     console.log("🚀 ~ openCode ~ item:", item);
+    enterCode(item);
   };
   // 回车事件
   const enterCode = item => {
@@ -95,10 +96,7 @@
 
     // 1. 优先使用项目设置的IDE
     if (item.ide && item.ideName) {
-      targetIde = {
-        id: item.ide,
-        name: item.ideName
-      };
+      targetIde = ideList.value.find(e => e.id === item.ideId);
     }
     // 2. 如果项目没有设置IDE，使用默认IDE
     else if (defaultIde.value && defaultIde.value.id) {
@@ -114,9 +112,9 @@
 
     // 4. 使用确定的IDE打开项目
     try {
-      console.log(`使用 ${targetIde.name} 打开项目: ${item.path}`);
       // 调用服务打开项目
-      window.services.openCodeWithIde(item.path, targetIde.id);
+      window.services.openCodeWithIde(item.path, targetIde);
+      console.log("🚀 ~ enterCode ~ item.path, targetIde:", item.path, JSON.stringify(targetIde))
       ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
     } catch (error) {
       console.error("打开项目失败:", error);

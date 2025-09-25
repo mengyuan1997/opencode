@@ -92,8 +92,11 @@
     let ideName = ideList.value.find(
       item => item.command === editRow.value.ide
     ).name;
+    let ideId = ideList.value.find(
+      item => item.command === editRow.value.ide
+    ).id;
     editRow.value.ideName = ideName;
-
+    editRow.value.ideId = ideId;
     codeDirs.value = codeDirs.value.map(item =>
       item.path === editRow.value.path ? editRow.value : item
     );
