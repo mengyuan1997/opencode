@@ -1,5 +1,6 @@
 <script setup>
   import { ElMessage } from "element-plus";
+  import { FolderOpened } from "@element-plus/icons-vue";
 
   // 项目列表
   let codeDirs = ref([]);
@@ -44,6 +45,26 @@
     return codeDirs.value[selectedIndex.value] || null;
   };
 
+  // 滚动到选中项
+  const scrollToSelectedItem = () => {
+    nextTick(() => {
+      const container = document.querySelector(".openCode");
+      if (!container) return;
+
+      // 通过ref获取选中项元素（更好的方式）
+      const items = container.querySelectorAll(".item");
+      const selectedItem = items[selectedIndex.value];
+
+      if (selectedItem) {
+        // 使用Element.scrollIntoView方法，提供更好的兼容性
+        selectedItem.scrollIntoView({
+          block: "nearest", // 防止过度滚动
+          behavior: "smooth"
+        });
+      }
+    });
+  };
+
   // 上下箭头切换选中项
   const handleArrowNavigation = direction => {
     if (codeDirs.value.length === 0) return;
@@ -59,11 +80,14 @@
           ? selectedIndex.value + 1
           : 0;
     }
+
+    // 自动滚动到选中项
+    scrollToSelectedItem();
   };
 
   // 键盘事件处理
   const handleKeydown = event => {
-    console.log("🚀 ~ handleKeydown ~ event:", event)
+    console.log("🚀 ~ handleKeydown ~ event:", event);
     const currentItem = getCurrentSelectedItem();
     currentItem.value = currentItem;
     if (!currentItem) return;
@@ -232,6 +256,11 @@
 
     // 添加键盘事件监听
     document.addEventListener("keydown", handleKeydown);
+
+    // 初始时滚动到第一个项目
+    nextTick(() => {
+      scrollToSelectedItem();
+    });
   });
 
   onUnmounted(() => {
@@ -250,16 +279,32 @@
       @click="handleItemClick(item, index)"
     >
       <div class="projectInfo">
-        <div class="name" v-if="item.name">{{ item.name }}</div>
+        <div class="name" v-if="item.name">
+          <el-icon>
+            <FolderOpened />
+          </el-icon>
+          {{ item.name }}
+        </div>
         <div class="path">{{ item.path }}</div>
       </div>
-      <div class="type" v-if="item.type">{{ item.type }}</div>
-      <div class="ide" v-if="item.ide">{{ item.ideName }}</div>
+      <div class="info-section">
+        <div class="type" v-if="item.type">
+          <el-tag size="small" type="success">
+            {{ item.type }}
+          </el-tag>
+        </div>
+        <div class="ide" v-if="item.ideName">
+          <el-tag size="small" type="info" class="ide-tag">
+            {{ item.ideName }}
+          </el-tag>
+        </div>
+      </div>
     </div>
   </div>
   <div class="empty" v-else>
     <el-empty
       class="emptyDom"
+      :image-size="100"
       :description="
         !searchInput.length ? '暂未添加项目，请先添加项目' : '暂无搜索结果'
       "
@@ -281,6 +326,7 @@
         v-for="(item, index) in ideList"
         :key="item.id"
         @click="selectIdeItem(item)"
+        :class="{ 'selected-ide': selectedIdeIndex === index }"
       >
         <el-tag
           :type="
@@ -305,30 +351,34 @@
     height: 500px;
     background-color: #fff;
     overflow-y: auto;
+
     .item {
       width: 100%;
-      height: 50px;
+      height: 70px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      border-bottom: 1px solid #ccc;
-      padding: 0 20px;
+      border-bottom: 1px solid #ebeef5;
+      padding: 12px 20px;
       box-sizing: border-box;
       cursor: pointer;
-      transition: background-color 0.2s ease;
+      transition: all 0.3s ease;
+      position: relative;
 
-      &:nth-of-type(1) {
-        border-top: 1px solid #ccc;
+      &:first-child {
+        border-top: 1px solid #ebeef5;
       }
 
       &:hover {
-        background-color: #f5f5f5;
+        background-color: #f5f7fa;
       }
 
       // 选中状态样式
       &.selected {
         background-color: #e6f3ff;
-        border-left: 3px solid #409eff;
+        border-left: 4px solid #409eff;
+        transform: translateX(4px);
+        box-shadow: 0 4px 8px rgba(64, 158, 255, 0.1);
 
         &:hover {
           background-color: #d9ecff;
@@ -336,46 +386,106 @@
       }
 
       .projectInfo {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+
         .name {
           font-size: 16px;
+          font-weight: 500;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+
+          .el-icon {
+            color: #409eff;
+          }
         }
+
         .path {
           font-size: 12px;
-          color: #464343;
+          color: #909399;
+          margin-top: 4px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          max-width: 70%;
         }
       }
-      .type {
-        font-size: 12px;
-        color: #464343;
-        border: 1px solid #464343;
-        border-radius: 5px;
-        padding: 5px;
-        margin-right: 10px;
-      }
-      .ide {
-        font-size: 16px;
-        color: #464343;
+
+      .info-section {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .type {
+          .el-tag {
+            height: 24px;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+          }
+        }
+
+        .ide {
+          .el-tag {
+            height: 24px;
+            padding: 0 8px;
+            display: flex;
+            align-items: center;
+          }
+        }
       }
     }
   }
+
   .empty {
     width: 100%;
     height: 500px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     .emptyDom {
-      height: 500px;
+      height: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
   }
+
   .selectIdeBox {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     flex-wrap: wrap;
+    gap: 10px;
+
     .ideItem {
-      margin-right: 10px;
-      margin-bottom: 10px;
-      padding: 4px 10px;
+      padding: 6px 12px;
       box-sizing: border-box;
       cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #f5f7fa;
+      }
+
+      &.selected-ide {
+        background-color: #e6f3ff;
+        border: 1px solid #409eff;
+      }
+
+      .el-tag {
+        cursor: pointer;
+        transition: all 0.2s ease;
+
+        &:hover {
+          transform: scale(1.05);
+        }
+      }
     }
   }
 </style>

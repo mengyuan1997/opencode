@@ -1,5 +1,17 @@
 <script setup>
   import { ElMessage } from "element-plus";
+  import {
+    FolderOpened,
+    Delete,
+    Edit,
+    CircleClose,
+    Check,
+    Search,
+    Document,
+    Monitor,
+    Menu
+  } from '@element-plus/icons-vue';
+
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
@@ -56,14 +68,14 @@
 
     {
       prop: "ideName",
-      label: "ide",
+      label: "IDE",
       columnType: "line"
     },
     {
       prop: "operation",
       label: "操作",
       columnType: "slot",
-      width: "160"
+      width: "200"
     }
   ]);
 
@@ -133,8 +145,12 @@
 <template>
   <div class="setCodeDir">
     <div class="operationRow">
-      <el-button type="primary" @click="openDir">添加代码目录</el-button>
-      <el-button type="danger" @click="resetCodeDirList">重置</el-button>
+      <el-button type="primary" @click="openDir" size="default" :icon="FolderOpened">
+        添加代码目录
+      </el-button>
+      <el-button type="danger" @click="resetCodeDirList" size="default" :icon="Delete">
+        重置
+      </el-button>
     </div>
     <el-empty
       description="暂无项目目录"
@@ -158,32 +174,37 @@
         </template>
         <template #operationcolumn="{ scope }">
           <div class="operationRow">
-            <div class="edit" @click="edit(scope)">编辑</div>
-            <div class="delete" @click="deleteItem(scope)">删除</div>
+            <el-button size="small" @click="edit(scope)" :icon="Edit" type="primary" plain>
+              编辑
+            </el-button>
+            <el-button size="small" @click="deleteItem(scope)" :icon="Delete" type="danger" plain>
+              删除
+            </el-button>
           </div>
         </template>
       </ShowTable>
     </template>
 
-    <el-dialog v-model="isEdit" title="编辑" width="60%" center>
-      <el-form :model="editRow" label-width="100px">
+    <el-dialog v-model="isEdit" title="编辑项目目录" width="60%" center :destroy-on-close="true">
+      <el-form :model="editRow" label-width="120px">
         <el-form-item label="名称">
-          <el-input v-model="editRow.name" />
+          <el-input v-model="editRow.name" placeholder="请输入项目名称" />
         </el-form-item>
         <el-form-item label="类型">
-          <el-input v-model="editRow.type" />
+          <el-input v-model="editRow.type" placeholder="请输入项目类型" />
         </el-form-item>
         <el-form-item label="路径">
-          <el-input v-model="editRow.path" disabled />
+          <el-input v-model="editRow.path" placeholder="项目路径" disabled />
         </el-form-item>
-        <el-form-item label="默认ied">
+        <el-form-item label="默认编辑器">
           <el-select
             v-model="editRow.ide"
-            placeholder="请选择默认ied"
+            placeholder="请选择默认编辑器"
             popper-class="ideSelect"
             clearable
             no-data-text="暂无对应编辑器"
             filterable
+            style="width: 100%"
           >
             <el-option
               v-for="item in ideList"
@@ -195,8 +216,10 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button type="primary" @click="save">保存</el-button>
-        <el-button @click="cancel">取消</el-button>
+        <div class="dialog-footer">
+          <el-button @click="cancel">取消</el-button>
+          <el-button type="primary" @click="save">保存</el-button>
+        </div>
       </template>
     </el-dialog>
   </div>
@@ -206,19 +229,32 @@
     width: 100%;
     height: 500px;
     margin: 0 auto;
+    padding: 20px;
+    padding-top: 0;
+    box-sizing: border-box;
+
     .operationRow {
       display: flex;
       align-items: center;
-      float: right;
+      justify-content: flex-end;
+      gap: 12px;
       box-sizing: border-box;
-      height: 60px;
-      padding: 0 20px;
+      padding: 8px 20px 8px;
+      padding-top:0;
       box-sizing: border-box;
+      border-bottom: 1px solid #ebeef5;
     }
+
     .empty {
       width: 100%;
+      margin-top: 40px;
     }
+
     .setCodeDirTable {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+
       .pathColumn {
         width: 100%;
         overflow: hidden;
@@ -226,23 +262,38 @@
         white-space: nowrap;
         cursor: pointer;
         color: #409eff;
+        padding: 0 8px;
+
+        &:hover {
+          text-decoration: underline;
+        }
       }
+
       .operationRow {
         width: 100%;
         display: flex;
         align-items: center;
-        justify-content: space-around;
-        color: #409eff;
+        justify-content: center;
+        gap: 8px;
         margin: 0;
-        div {
-          cursor: pointer;
-        }
+        padding: 5px 0;
       }
     }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
   }
 </style>
 <style>
   .ideSelect {
-    height: 160px !important;
+    max-height: 240px !important;
+  }
+
+  .el-table {
+    border-radius: 8px;
+    overflow: hidden;
   }
 </style>

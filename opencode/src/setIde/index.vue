@@ -1,4 +1,6 @@
 <script setup>
+  import { Search, Plus, Refresh, Edit, Delete } from '@element-plus/icons-vue';
+
   let ideList = ref([]);
   let cloumnData = ref([
     {
@@ -20,7 +22,7 @@
       prop: "operation",
       label: "操作",
       columnType: "slot",
-      width: "160"
+      width: "200"
     }
   ]);
   let defaultIde = ref({});
@@ -123,11 +125,16 @@
           type="primary"
           @click="getLocalIdeList"
           v-if="ideList.length === 0"
+          :icon="Search"
         >
           检测本地编辑器
         </el-button>
-        <el-button type="primary" @click="addIde">添加编辑器</el-button>
-        <el-button @click="resetIdeList">重置</el-button>
+        <el-button type="primary" @click="addIde" :icon="Plus">
+          添加编辑器
+        </el-button>
+        <el-button @click="resetIdeList" :icon="Refresh">
+          重置
+        </el-button>
       </div>
     </div>
     <el-empty
@@ -146,8 +153,12 @@
       >
         <template #operationcolumn="{ scope }">
           <div class="operationRow">
-            <div class="edit" @click="edit(scope)">编辑</div>
-            <div class="delete" @click="deleteItem(scope)">删除</div>
+            <el-button size="small" @click="edit(scope)" :icon="Edit" type="primary" plain>
+              编辑
+            </el-button>
+            <el-button size="small" @click="deleteItem(scope)" :icon="Delete" type="danger" plain>
+              删除
+            </el-button>
           </div>
         </template>
       </ShowTable>
@@ -155,27 +166,30 @@
   </div>
 
   <!-- 弹框 -->
-  <el-dialog v-model="isEdit" title="编辑" width="60%" center>
-    <el-form :model="editRow" label-width="100px">
+  <el-dialog v-model="isEdit" title="编辑编辑器" width="60%" center :destroy-on-close="true">
+    <el-form :model="editRow" label-width="120px">
       <el-form-item label="名称">
-        <el-input v-model="editRow.name" />
+        <el-input v-model="editRow.name" placeholder="请输入编辑器名称" />
       </el-form-item>
       <el-form-item label="说明">
-        <el-input v-model="editRow.explanation" />
+        <el-input v-model="editRow.explanation" placeholder="请输入说明" />
       </el-form-item>
       <el-form-item label="命令">
-        <el-input v-model="editRow.command" />
+        <el-input v-model="editRow.command" placeholder="请输入启动命令" />
       </el-form-item>
       <el-form-item label="路径">
-        <el-input v-model="editRow.path" />
+        <el-input v-model="editRow.path" placeholder="请输入可执行文件路径" />
       </el-form-item>
-      <el-form-item label="是否设为默认">
+      <el-form-item label="设为默认">
         <el-switch v-model="editRow.isDefault" />
+        <span class="default-tip">设为默认编辑器后，未指定编辑器的项目将使用此编辑器打开</span>
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button type="primary" @click="save">保存</el-button>
-      <el-button @click="cancel">取消</el-button>
+      <div class="dialog-footer">
+        <el-button @click="cancel">取消</el-button>
+        <el-button type="primary" @click="save">保存</el-button>
+      </div>
     </template>
   </el-dialog>
 </template>
@@ -184,40 +198,68 @@
     width: 100%;
     height: 500px;
     margin: 0 auto;
+    padding: 20px;
+    padding-top: 0;
+    box-sizing: border-box;
+
     .operationRow {
       display: flex;
       align-items: center;
       justify-content: space-between;
       box-sizing: border-box;
-      height: 60px;
-      padding: 0 20px;
+      padding: 8px 20px 8px;
+      padding-top:0;
       box-sizing: border-box;
+      border-bottom: 1px solid #ebeef5;
+
       .settings {
         display: flex;
         align-items: center;
         justify-content: end;
+        gap: 12px;
       }
+
       .defaultIde {
+        font-size: 14px;
+
         .defaultIdeName {
           color: #409eff;
+          font-weight: bold;
         }
       }
     }
+
     .empty {
       width: 100%;
+      margin-top: 40px;
     }
+
     .setIdeTable {
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+
       .operationRow {
         width: 100%;
         display: flex;
         align-items: center;
-        justify-content: space-around;
-        color: #409eff;
+        justify-content: center;
+        gap: 8px;
         margin: 0;
-        div {
-          cursor: pointer;
-        }
+        padding: 5px 0;
       }
     }
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .default-tip {
+    margin-left: 10px;
+    color: #909399;
+    font-size: 12px;
   }
 </style>
