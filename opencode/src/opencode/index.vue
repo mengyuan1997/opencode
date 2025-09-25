@@ -9,6 +9,10 @@
   let defaultIde = ref({});
   // 当前选中的item索引
   let selectedIndex = ref(0);
+  // 当前编辑器选中的索引
+  let selectedIdeIndex = ref(0);
+  // 当前选中的项目
+  let currentItem = ref();
 
   const getCodeDirs = () => {
     codeDirs.value = window.services.getCodeDirList();
@@ -55,6 +59,8 @@
   // 键盘事件处理
   const handleKeydown = event => {
     const currentItem = getCurrentSelectedItem();
+    currentItem.value = currentItem;
+    console.log("🚀 ~ handleKeydown ~ currentItem.value:", currentItem.value);
     if (!currentItem) return;
 
     if (!selectIde.value) {
@@ -84,11 +90,22 @@
           rightArrowCode(currentItem);
           break;
       }
-    }else{
+    } else {
       switch (event.key) {
         case "ArrowLeft":
           event.preventDefault();
           leftArrowCode(currentItem);
+          break;
+        case "Tab":
+          event.preventDefault();
+          selectedIdeIndex.value =
+            selectedIdeIndex.value < ideList.value.length - 1
+              ? selectedIdeIndex.value + 1
+              : 0;
+          break;
+        case "Enter":
+          event.preventDefault();
+          confirmIde();
           break;
       }
     }
@@ -152,27 +169,35 @@
 
   // 是否选择编辑器
   let selectIde = ref(false);
-  // 需要打开的项目
-  let openItem = ref({});
 
   // 向右的箭头事件
   const rightArrowCode = item => {
+    if (!currentItem.value?.id) {
+      currentItem.value = codeDirs.value[selectedIndex.value];
+    }
     console.log("🚀 ~ rightArrowCode ~ item:", item);
     selectIde.value = true;
-    openItem.value = item;
   };
   // 向左的箭头事件
   const leftArrowCode = item => {
-    console.log("🚀 ~ leftArrowCode ~ item:", item);
     selectIde.value = false;
-    openItem.value = {};
+  };
+
+  // 确定编辑器
+  const confirmIde = () => {
+    let targetIde = ideList.value[selectedIdeIndex.value];
+    selectIdeItem(targetIde);
   };
 
   // 使用选中的编辑器打开
   const selectIdeItem = item => {
+    console.log("项目", currentItem.value);
+    console.log("编辑器", item);
+    selectedIdeIndex.value = ideList.value.findIndex(e => e.id === item.id);
+
     try {
       // 调用服务打开项目
-      window.services.openCodeWithIde(openItem.value.path, item);
+      window.services.openCodeWithIde(currentItem.value.path, item);
       leftArrowCode();
 
       ElMessage.success(`已使用 ${item.name} 打开项目`);
@@ -229,13 +254,15 @@
     <div class="selectIdeBox">
       <div
         class="ideItem"
-        v-for="item in ideList"
+        v-for="(item, index) in ideList"
         :key="item.id"
         @click="selectIdeItem(item)"
       >
         <el-tag
           :type="
-            openItem.ideId === item.id
+            selectedIdeIndex === index
+              ? 'danger'
+              : currentItem.ideId === item.id
               ? 'primary'
               : defaultIde.id === item.id
               ? 'success'

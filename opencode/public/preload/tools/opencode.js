@@ -20,7 +20,6 @@ const openCodeWithIde = (path, ide) => {
     throw new Error('IDE信息不完整，缺少执行命令');
   }
 
-  console.log("🚀 ~ openCodeWithIde ~ path, ide:", path, ide);
 
   try {
     // 检测操作系统
@@ -48,7 +47,7 @@ const openCodeWithIde = (path, ide) => {
       // 如果命令路径包含空格，通过cmd执行
       if (ide.command.includes(' ') && !ide.command.startsWith('"')) {
         command = 'cmd';
-        args = ['/c', `"${ide.command}" "${path}"`];
+        args = ['', `"${ide.command}" "${path}"`];
       }
     } else if (platform === 'darwin') {
       // Mac OS系统
