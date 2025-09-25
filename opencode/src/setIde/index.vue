@@ -20,9 +20,16 @@
       prop: "operation",
       label: "操作",
       columnType: "slot",
-      width: "100"
+      width: "160"
     }
   ]);
+  let defaultIde = ref({});
+
+  // 获取当前默认编辑器
+  const getDefaultIde = () => {
+    defaultIde.value = window.services.getDefaultIde();
+    console.log("🚀 ~ getDefaultIde ~ defaultIde:", defaultIde);
+  };
 
   //   检测安装的编辑器
   const getLocalIdeList = () => {
@@ -55,8 +62,11 @@
   };
   // 删除编辑器
   const deleteItem = row => {
-    console.log("🚀 ~ deleteItem ~ row:", row);
     ideList.value = ideList.value.filter(item => item.id !== row.id);
+    if (row.isDefault) {
+      defaultIde.value = {};
+      window.services.setDefaultIde(JSON.stringify({}));
+    }
     window.services.updateIdeList(JSON.stringify(ideList.value));
   };
 
@@ -66,16 +76,21 @@
   let editRow = ref(null);
   // 保存
   const save = () => {
-    console.log("🚀 ~ save ~ editRow:", editRow.value);
+    if (editRow.value.isDefault) {
+      window.services.setDefaultIde(JSON.stringify(editRow.value));
+      defaultIde.value = editRow.value;
+      ideList.value.map(item => {
+        item.isDefault = false;
+      });
+    }
     if (editRow.value.id) {
       ideList.value = ideList.value.map(item =>
         item.id === editRow.value.id ? editRow.value : item
       );
-      window.services.updateIdeList(JSON.stringify(ideList.value));
     } else {
       ideList.value.push(editRow.value);
-      window.services.updateIdeList(JSON.stringify(ideList.value));
     }
+    window.services.updateIdeList(JSON.stringify(ideList.value));
     nextTick(() => {
       isEdit.value = false;
       editRow.value = {};
@@ -89,21 +104,30 @@
 
   onMounted(() => {
     getIdeList();
+    getDefaultIde();
   });
 </script>
 
 <template>
   <div class="setIde">
     <div class="operationRow">
-      <el-button
-        type="primary"
-        @click="getLocalIdeList"
-        v-if="ideList.length === 0"
-      >
-        检测本地编辑器
-      </el-button>
-      <el-button type="primary" @click="addIde">添加编辑器</el-button>
-      <el-button type="primary" @click="resetIdeList">重置</el-button>
+      <div class="defaultIde">
+        <span>当前默认编辑器：</span>
+        <span class="defaultIdeName">
+          {{ defaultIde?.name || "暂无默认编辑器" }}
+        </span>
+      </div>
+      <div class="settings">
+        <el-button
+          type="primary"
+          @click="getLocalIdeList"
+          v-if="ideList.length === 0"
+        >
+          检测本地编辑器
+        </el-button>
+        <el-button type="primary" @click="addIde">添加编辑器</el-button>
+        <el-button @click="resetIdeList">重置</el-button>
+      </div>
     </div>
     <el-empty
       description="暂无编辑器"
@@ -115,6 +139,7 @@
         :cloumnData="cloumnData"
         :tableData="ideList"
         showIndex
+        :height="440"
         :showPage="false"
         class="setIdeTable"
       >
@@ -143,6 +168,9 @@
       <el-form-item label="路径">
         <el-input v-model="editRow.path" />
       </el-form-item>
+      <el-form-item label="是否设为默认">
+        <el-switch v-model="editRow.isDefault" />
+      </el-form-item>
     </el-form>
     <template #footer>
       <el-button type="primary" @click="save">保存</el-button>
@@ -152,14 +180,27 @@
 </template>
 <style lang="scss" scoped>
   .setIde {
-    width: 90%;
+    width: 100%;
+    height: 500px;
     margin: 0 auto;
     .operationRow {
       display: flex;
       align-items: center;
-      float: right;
-      margin-right: 20px;
-      margin-bottom: 20px;
+      justify-content: space-between;
+      box-sizing: border-box;
+      height: 60px;
+      padding: 0 20px;
+      box-sizing: border-box;
+      .settings {
+        display: flex;
+        align-items: center;
+        justify-content: end;
+      }
+      .defaultIde {
+        .defaultIdeName {
+          color: #409eff;
+        }
+      }
     }
     .empty {
       width: 100%;

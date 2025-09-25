@@ -479,11 +479,24 @@ const updateIdeList = (ideList) => {
 // 重置编辑器
 const resetIdeList = () => {
   utools.dbStorage.removeItem("ideList");
+  utools.dbStorage.removeItem("defaultIde");
+}
+
+// 设置默认编辑器
+const setDefaultIde = (ide) => {
+  utools.dbStorage.setItem("defaultIde", JSON.parse(ide));
+}
+
+// 获取当前默认编辑器
+const getDefaultIde = () => {
+  return utools.dbStorage.getItem("defaultIde") || {};
 }
 
 module.exports = {
     getLocalIdeList,
     getIdeList,
     updateIdeList,
-    resetIdeList
+    resetIdeList,
+    setDefaultIde,
+    getDefaultIde
 }

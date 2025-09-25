@@ -1,18 +1,22 @@
 <script setup>
-import { ElMessage } from 'element-plus'
+  import { ElMessage } from "element-plus";
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
   const openDir = () => {
+    let codeDirsOld = codeDirs.value.length
     const dirPath = window.utools.showOpenDialog({
       title: "选择文件夹",
       properties: ["openDirectory"]
     });
     if (dirPath && dirPath.length > 0) {
       const result = window.services.readDir(dirPath[0]);
-      console.log("🚀 ~ openDir ~ result:", result)
+      console.log("🚀 ~ openDir ~ result:", result);
       codeDirs.value = result;
-      let message = result.length > 0 ? `添加项目目录成功，共${result.length}个` : `未找到项目目录`;
+      let message =
+        result.length > 0
+          ? `添加项目目录成功，共${result.length - codeDirsOld}个`
+          : `未找到项目目录`;
       ElMessage({
         message,
         type: result.length > 0 ? "success" : "error"
@@ -51,7 +55,7 @@ import { ElMessage } from 'element-plus'
     },
 
     {
-      prop: "ide",
+      prop: "ideName",
       label: "ide",
       columnType: "line"
     },
@@ -59,7 +63,7 @@ import { ElMessage } from 'element-plus'
       prop: "operation",
       label: "操作",
       columnType: "slot",
-      width: "100"
+      width: "160"
     }
   ]);
 
@@ -85,6 +89,11 @@ import { ElMessage } from 'element-plus'
   let editRow = ref(null);
   // 保存
   const save = () => {
+    let ideName = ideList.value.find(
+      item => item.command === editRow.value.ide
+    ).name;
+    editRow.value.ideName = ideName;
+
     codeDirs.value = codeDirs.value.map(item =>
       item.path === editRow.value.path ? editRow.value : item
     );
@@ -132,6 +141,7 @@ import { ElMessage } from 'element-plus'
         :cloumnData="cloumnData"
         :tableData="codeDirs"
         showIndex
+        :height="440"
         :showPage="false"
         class="setCodeDirTable"
       >
@@ -180,14 +190,17 @@ import { ElMessage } from 'element-plus'
 </template>
 <style lang="scss" scoped>
   .setCodeDir {
-    width: 90%;
+    width: 100%;
+    height: 500px;
     margin: 0 auto;
     .operationRow {
       display: flex;
       align-items: center;
       float: right;
-      margin-right: 20px;
-      margin-bottom: 20px;
+      box-sizing: border-box;
+      height: 60px;
+      padding:0 20px;
+      box-sizing: border-box;
     }
     .empty {
       width: 100%;

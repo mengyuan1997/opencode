@@ -10,7 +10,9 @@ const {
   getLocalIdeList,
   getIdeList,
   updateIdeList,
-  resetIdeList
+  resetIdeList,
+  setDefaultIde,
+  getDefaultIde
 } = require("./tools/setIde");
 
 // 通过 window 对象向渲染进程注入 nodejs 能力
@@ -32,7 +34,11 @@ window.services = {
   // 更新编辑器
   updateIdeList,
   // 重置编辑器
-  resetIdeList
+  resetIdeList,
+  // 设置默认编辑器
+  setDefaultIde,
+  // 获取当前默认编辑器
+  getDefaultIde,
 };
 
 // window.exports = {
