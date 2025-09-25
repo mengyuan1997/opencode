@@ -2,6 +2,20 @@
  * 使用编辑器打开项目
  */
 
+// 设置输入框
+const setSearchBox = (onChange, placeholder, isFocus) => {
+  console.log("设置输入框");
+  utools.setSubInput(
+    ({ text }) => {
+      onChange(text);
+    },
+    placeholder,
+    isFocus
+  );
+};
+
+
+
 /**
  * 使用指定的编辑器打开项目
  * @param {string} path 需要打开的路径
@@ -63,7 +77,6 @@ const openCodeWithIde = (path, ide) => {
       throw new Error(`不支持的操作系统: ${platform}`);
     }
 
-
     // 执行命令
     const child = spawn(command, args, {
       detached: true,
@@ -106,5 +119,6 @@ const openCodeWithIde = (path, ide) => {
 };
 
 module.exports = {
-  openCodeWithIde
+  setSearchBox,
+  openCodeWithIde,
 };

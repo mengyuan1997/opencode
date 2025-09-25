@@ -13,9 +13,14 @@
   let selectedIdeIndex = ref(0);
   // 当前选中的项目
   let currentItem = ref();
+  // 原始的项目列表
+  let originalCodeDirs = ref([]);
+  // 搜索文件
+  let searchInput = ref("");
 
   const getCodeDirs = () => {
     codeDirs.value = window.services.getCodeDirList();
+    originalCodeDirs.value = codeDirs.value;
     // 重置选中索引，确保不超出范围
     if (
       codeDirs.value.length > 0 &&
@@ -58,6 +63,7 @@
 
   // 键盘事件处理
   const handleKeydown = event => {
+    console.log("🚀 ~ handleKeydown ~ event:", event)
     const currentItem = getCurrentSelectedItem();
     currentItem.value = currentItem;
     if (!currentItem) return;
@@ -68,7 +74,7 @@
           event.preventDefault();
           enterCode(currentItem);
           break;
-        case " ":
+        case "O":
           event.preventDefault();
           spaceCode(currentItem);
           break;
@@ -195,13 +201,31 @@
       // 调用服务打开项目
       window.services.openCodeWithIde(currentItem.value.path, item);
       leftArrowCode();
-
     } catch (error) {
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
   };
 
+  // 根据搜索框筛选项目
+  const filterCodeDirs = input => {
+    // 根据项目名称进行模糊段筛选  还需要兼容路径
+    searchInput.value = input;
+
+    codeDirs.value =
+      input.length > 0
+        ? originalCodeDirs.value.filter(
+            item => item.name.includes(input) || item.path.includes(input)
+          )
+        : originalCodeDirs.value;
+  };
+
+  const setSearchBox = () => {
+    window.services.setSearchBox(filterCodeDirs, "搜索项目", true);
+  };
+
   onMounted(() => {
+    setSearchBox();
+
     getCodeDirs();
     getIdeList();
     getDefaultIde();
@@ -234,7 +258,12 @@
     </div>
   </div>
   <div class="empty" v-else>
-    <el-empty description="暂未添加项目，请先添加项目" />
+    <el-empty
+      class="emptyDom"
+      :description="
+        !searchInput.length ? '暂未添加项目，请先添加项目' : '暂无搜索结果'
+      "
+    />
   </div>
 
   <!-- 编辑器弹框 -->
@@ -332,6 +361,9 @@
   .empty {
     width: 100%;
     height: 500px;
+    .emptyDom {
+      height: 500px;
+    }
   }
   .selectIdeBox {
     display: flex;

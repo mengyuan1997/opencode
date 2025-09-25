@@ -11,19 +11,20 @@
   },
   "features": [
     {
+      "code": "opencode",
+      "explain": "打开代码",
+      "cmds": ["opencode", "打开代码"],
+      "mainPush": true
+    },
+    {
       "code": "setCodeDir",
       "explain": "设置代码目录",
-      "cmds": ["setCodeDir"]
+      "cmds": ["setCodeDir", "设置代码目录"]
     },
     {
       "code": "setIde",
       "explain": "设置本地编辑器",
-      "cmds": ["setIde"]
-    },
-    {
-      "code": "opencode",
-      "explain": "打开代码",
-      "cmds": ["opencode"]
+      "cmds": ["setIde", "设置编辑器"]
     }
   ]
 }

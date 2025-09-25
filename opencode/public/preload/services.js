@@ -16,7 +16,7 @@ const {
 } = require("./tools/setIde");
 
 
-const {openCodeWithIde} = require("./tools/opencode");
+const {openCodeWithIde,setSearchBox} = require("./tools/opencode");
 // 通过 window 对象向渲染进程注入 nodejs 能力
 window.services = {
   // 设置代码目录
@@ -44,6 +44,8 @@ window.services = {
 
   // 使用编辑器打开啊项目
   openCodeWithIde,
+  // 设置搜索框
+  setSearchBox,
 };
 
 // window.exports = {
