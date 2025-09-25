@@ -480,13 +480,16 @@ const updateIdeList = (ideList) => {
 const resetIdeList = () => {
   utools.dbStorage.removeItem("ideList");
   utools.dbStorage.removeItem("defaultIde");
-  let codeDirs = utools.dbStorage.getItem("codeDirs") || [];
-  codeDirs.forEach(item => {
+  let codeDirList = utools.dbStorage.getItem("codeDirList") || [];
+  console.log("🚀 ~ resetIdeList ~ codeDirList:", codeDirList)
+  codeDirList.map(item => {
     item.ideId = "";
     item.ideName = "";
     item.ideId = "";
   });
-  utools.dbStorage.setItem("codeDirs", codeDirs);
+  console.log("🚀 ~ resetIdeList ~ codeDirList-----:", codeDirList)
+
+  utools.dbStorage.setItem("codeDirList", codeDirList);
 }
 
 // 设置默认编辑器

@@ -1,5 +1,6 @@
 <script setup>
   import { Search, Plus, Refresh, Edit, Delete } from '@element-plus/icons-vue';
+  import { ElMessageBox, ElMessage } from 'element-plus';
 
   let ideList = ref([]);
   let cloumnData = ref([
@@ -46,9 +47,31 @@
   };
   // 重置
   const resetIdeList = () => {
-    ideList.value = [];
-    window.services.resetIdeList();
-    defaultIde.value = {};
+    ElMessageBox.confirm(
+      '此操作将清空所有编辑器配置，同时也会清空项目中已配置的IDE。是否继续？',
+      '警告',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+      .then(() => {
+        ideList.value = [];
+        window.services.resetIdeList();
+        defaultIde.value = {};
+        ElMessage({
+          type: 'success',
+          message: '编辑器配置已重置',
+        });
+      })
+      .catch(() => {
+        // 用户取消操作
+        ElMessage({
+          type: 'info',
+          message: '已取消重置',
+        });
+      });
   };
   // 添加编辑器
   const addIde = () => {
@@ -249,6 +272,8 @@
         gap: 8px;
         margin: 0;
         padding: 5px 0;
+        border-bottom:none
+
       }
     }
   }

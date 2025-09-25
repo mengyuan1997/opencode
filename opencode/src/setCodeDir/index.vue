@@ -277,6 +277,7 @@
         gap: 8px;
         margin: 0;
         padding: 5px 0;
+        border-bottom:none
       }
     }
   }
