@@ -4,13 +4,100 @@
 
 /**
  * 使用指定的编辑器打开项目
- * @param {*} path 需要打开的路径
- * @param {*} ide 打开路径使用的编辑器信息
+ * @param {string} path 需要打开的路径
+ * @param {object} ide 打开路径使用的编辑器信息
+ * @param {string} ide.name IDE名称
+ * @param {string} ide.command 执行命令
+ * @param {string} [ide.path] IDE路径（可选）
  */
 const openCodeWithIde = (path, ide) => {
-  // path  G:\test\demo1
-  // ide  {"id":"36a8e416-c5ff-447f-a644-3c4ab8db8365","name":"Visual Studio Code","path":"D:\\develop\\vscode\\Microsoft VS Code\\bin\\code","command":"code","explanation":"Visual Studio Code 通过PATH环境变量检测到","isDefault":true}   command是执行命令
+  // 参数验证
+  if (!path) {
+    throw new Error('路径参数不能为空');
+  }
+
+  if (!ide || !ide.command) {
+    throw new Error('IDE信息不完整，缺少执行命令');
+  }
+
   console.log("🚀 ~ openCodeWithIde ~ path, ide:", path, ide);
+
+  try {
+    // 检测操作系统
+    const os = require('os');
+    const { spawn } = require('child_process');
+    const fs = require('fs');
+
+    // 检查路径是否存在
+    if (!fs.existsSync(path)) {
+      throw new Error(`路径不存在: ${path}`);
+    }
+
+    const platform = os.platform();
+    console.log(`当前操作系统: ${platform}`);
+
+    let command, args;
+
+    // 根据操作系统设置不同的命令执行方式
+    if (platform === 'win32') {
+      // Windows系统
+      // 优先直接执行IDE命令
+      command = ide.command;
+      args = [path];
+
+      // 如果命令路径包含空格，通过cmd执行
+      if (ide.command.includes(' ') && !ide.command.startsWith('"')) {
+        command = 'cmd';
+        args = ['/c', `"${ide.command}" "${path}"`];
+      }
+    } else if (platform === 'darwin') {
+      // Mac OS系统
+      // 直接执行IDE命令
+      command = ide.command;
+      args = [path];
+    } else if (platform === 'linux') {
+      // Linux系统（额外支持）
+      command = ide.command;
+      args = [path];
+    } else {
+      throw new Error(`不支持的操作系统: ${platform}`);
+    }
+
+    console.log(`执行命令: ${command} ${args.join(' ')}`);
+
+    // 执行命令
+    const child = spawn(command, args, {
+      detached: true,
+      stdio: 'ignore',
+      shell: platform === 'win32' // Windows下使用shell模式
+    });
+
+    // 处理错误
+    child.on('error', (error) => {
+      console.error('执行命令失败:', error);
+      throw new Error(`执行命令失败: ${error.message}`);
+    });
+
+    // 处理退出事件
+    child.on('exit', (code, signal) => {
+      if (code !== 0 && code !== null) {
+        console.warn(`命令执行退出，退出码: ${code}, 信号: ${signal}`);
+      }
+    });
+
+    // 成功启动后分离进程
+    child.unref();
+
+    console.log(`✅ 成功使用 ${ide.name} 打开项目: ${path}`);
+    return {
+      success: true,
+      message: `已使用 ${ide.name} 打开项目`
+    };
+
+  } catch (error) {
+    console.error('❌ 打开项目失败:', error);
+    throw error;
+  }
 };
 
 module.exports = {
