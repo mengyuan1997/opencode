@@ -13,15 +13,18 @@
   const getCodeDirs = () => {
     codeDirs.value = window.services.getCodeDirList();
     // 重置选中索引，确保不超出范围
-    if (codeDirs.value.length > 0 && selectedIndex.value >= codeDirs.value.length) {
+    if (
+      codeDirs.value.length > 0 &&
+      selectedIndex.value >= codeDirs.value.length
+    ) {
       selectedIndex.value = 0;
     }
   };
-// 获取ide列表
+  // 获取ide列表
   const getIdeList = () => {
     ideList.value = window.services.getIdeList();
   };
-// 获取默认编辑器
+  // 获取默认编辑器
   const getDefaultIde = () => {
     defaultIde.value = window.services.getDefaultIde();
   };
@@ -33,43 +36,49 @@
   };
 
   // 上下箭头切换选中项
-  const handleArrowNavigation = (direction) => {
+  const handleArrowNavigation = direction => {
     if (codeDirs.value.length === 0) return;
 
-    if (direction === 'up') {
-      selectedIndex.value = selectedIndex.value > 0 ? selectedIndex.value - 1 : codeDirs.value.length - 1;
-    } else if (direction === 'down') {
-      selectedIndex.value = selectedIndex.value < codeDirs.value.length - 1 ? selectedIndex.value + 1 : 0;
+    if (direction === "up") {
+      selectedIndex.value =
+        selectedIndex.value > 0
+          ? selectedIndex.value - 1
+          : codeDirs.value.length - 1;
+    } else if (direction === "down") {
+      selectedIndex.value =
+        selectedIndex.value < codeDirs.value.length - 1
+          ? selectedIndex.value + 1
+          : 0;
     }
   };
 
   // 键盘事件处理
-  const handleKeydown = (event) => {
+  const handleKeydown = event => {
     const currentItem = getCurrentSelectedItem();
     if (!currentItem) return;
 
     switch (event.key) {
-      case 'Enter':
+      case "Enter":
         event.preventDefault();
         enterCode(currentItem);
         break;
-      case ' ':
+      case " ":
         event.preventDefault();
         spaceCode(currentItem);
         break;
-      case 'ArrowUp':
+      case "ArrowUp":
         event.preventDefault();
-        handleArrowNavigation('up');
+        handleArrowNavigation("up");
         break;
-      case 'ArrowDown':
+      case "ArrowDown":
         event.preventDefault();
-        handleArrowNavigation('down');
+        handleArrowNavigation("down");
         break;
-      case 'ArrowLeft':
+      case "ArrowLeft":
         event.preventDefault();
         leftArrowCode(currentItem);
         break;
-      case 'ArrowRight':
+      case "ArrowRight":
         event.preventDefault();
         rightArrowCode(currentItem);
         break;
@@ -84,12 +93,10 @@
 
   // 打开项目
   const openCode = item => {
-    console.log("🚀 ~ openCode ~ item:", item);
     enterCode(item);
   };
   // 回车事件
   const enterCode = item => {
-    console.log("🚀 ~ enterCode ~ item:", item);
 
     // 确定要使用的IDE
     let targetIde = null;
@@ -114,16 +121,25 @@
     try {
       // 调用服务打开项目
       window.services.openCodeWithIde(item.path, targetIde);
-      console.log("🚀 ~ enterCode ~ item.path, targetIde:", item.path, JSON.stringify(targetIde))
+
       ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
     } catch (error) {
-      console.error("打开项目失败:", error);
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
   };
   // 空格事件
   const spaceCode = item => {
-    console.log("🚀 ~ spaceCode ~ item:", item);
+    if (!defaultIde.value.id) {
+      ElMessage.warning("暂未设置默认编辑器");
+      return;
+    }
+    try {
+      // 调用服务打开项目
+      window.services.openCodeWithIde(item.path, defaultIde.value);
+      ElMessage.success(`已使用 ${defaultIde.value.name} 打开项目`);
+    } catch (error) {
+      ElMessage.error(`打开项目失败: ${error.message || error}`);
+    }
   };
   // 向右的箭头事件
   const rightArrowCode = item => {
@@ -140,12 +156,12 @@
     getDefaultIde();
 
     // 添加键盘事件监听
-    document.addEventListener('keydown', handleKeydown);
+    document.addEventListener("keydown", handleKeydown);
   });
 
   onUnmounted(() => {
     // 组件卸载时移除事件监听器
-    document.removeEventListener('keydown', handleKeydown);
+    document.removeEventListener("keydown", handleKeydown);
   });
 </script>
 
