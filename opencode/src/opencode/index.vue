@@ -1,20 +1,59 @@
 <script setup>
-  // 列表模式不会  使用页面进行编写
-
+  // 项目列表
   let codeDirs = ref([]);
+  // ide列表
+  let ideList = ref([]);
+  // 默认编辑器
+  let defaultIde = ref({});
 
   const getCodeDirs = () => {
     codeDirs.value = window.services.getCodeDirList();
   };
 
+  const getIdeList = () => {
+    ideList.value = window.services.getIdeList();
+  };
+
+  const getDefaultIde = () => {
+    defaultIde.value = window.services.getDefaultIde();
+  };
+
+  // 打开项目
+  const openCode = item => {
+    console.log("🚀 ~ openCode ~ item:", item);
+  };
+  // 回车事件
+  const enterCode = item => {
+    console.log("🚀 ~ enterCode ~ item:", item);
+  };
+  // 空格事件
+  const spaceCode = item => {
+    console.log("🚀 ~ spaceCode ~ item:", item);
+  };
+  // 向右的箭头事件
+  const rightArrowCode = item => {
+    console.log("🚀 ~ rightArrowCode ~ item:", item);
+  };
+  // 向左的箭头事件
+  const leftArrowCode = item => {
+    console.log("🚀 ~ leftArrowCode ~ item:", item);
+  };
+
   onMounted(() => {
     getCodeDirs();
+    getIdeList();
+    getDefaultIde();
   });
 </script>
 
 <template>
   <div class="openCode" v-if="codeDirs.length > 0">
-    <div class="item" v-for="item in codeDirs" :key="item.id">
+    <div
+      class="item"
+      v-for="item in codeDirs"
+      :key="item.id"
+      @click="openCode(item)"
+    >
       <div class="projectInfo">
         <div class="name" v-if="item.name">{{ item.name }}</div>
         <div class="path">{{ item.path }}</div>
@@ -64,7 +103,7 @@
       }
     }
   }
-  .empty{
+  .empty {
     width: 100%;
     height: 500px;
   }
