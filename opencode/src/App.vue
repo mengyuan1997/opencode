@@ -9,7 +9,6 @@
 
   onMounted(() => {
     window.utools.onPluginEnter(action => {
-      console.log("🚀 ~ action:", action);
       route.value = action.code;
       enterAction.value = action;
     });

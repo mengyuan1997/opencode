@@ -1,17 +1,7 @@
 <script setup>
   import { ElMessage } from "element-plus";
-  import {
-    FolderOpened,
-    Delete,
-    Edit,
-    CircleClose,
-    Check,
-    Search,
-    Document,
-    Monitor,
-    Menu
-  } from '@element-plus/icons-vue';
-
+  import { FolderOpened, Delete, Edit } from '@element-plus/icons-vue';
+  
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
@@ -23,7 +13,6 @@
     });
     if (dirPath && dirPath.length > 0) {
       const result = window.services.readDir(dirPath[0]);
-      console.log("🚀 ~ openDir ~ result:", result);
       codeDirs.value = result;
       let message =
         result.length > 0
@@ -38,8 +27,13 @@
 
   // 重置项目目录
   const resetCodeDirList = () => {
-    window.services.deleteCodeDirList();
-    codeDirs.value = [];
+    try {
+      window.services.deleteCodeDirList();
+      codeDirs.value = [];
+    } catch (error) {
+      console.error("重置项目目录失败:", error);
+      ElMessage.error(`重置项目目录失败: ${error.message || error}`);
+    }
   };
 
   // 获取本地存储的项目目录
@@ -85,7 +79,6 @@
   };
   // 编辑
   const edit = row => {
-    console.log(row);
     editRow.value = JSON.parse(JSON.stringify(row));
     isEdit.value = true;
   };
@@ -133,7 +126,6 @@
   // 获取本地编辑器
   const getLocalIdeList = () => {
     ideList.value = window.services.getIdeList() || [];
-    console.log("🚀 ~ getIdeList ~ ideList.value:", ideList.value);
   };
 
   onMounted(() => {

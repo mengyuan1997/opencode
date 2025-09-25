@@ -31,19 +31,16 @@
   // 获取当前默认编辑器
   const getDefaultIde = () => {
     defaultIde.value = window.services.getDefaultIde();
-    console.log("🚀 ~ getDefaultIde ~ defaultIde:", defaultIde);
   };
 
   //   检测安装的编辑器
   const getLocalIdeList = () => {
     ideList.value = window.services.getLocalIdeList();
-    console.log("🚀 ~ getIdeList ~ ideList.value:", ideList.value);
   };
 
   // 获取本地的编辑器
   const getIdeList = () => {
     ideList.value = window.services.getIdeList() || [];
-    console.log("🚀 ~ getIdeList ~ ideList.value:", ideList.value);
   };
   // 重置
   const resetIdeList = () => {
@@ -75,25 +72,28 @@
   };
   // 添加编辑器
   const addIde = () => {
-    console.log("添加编辑器");
     editRow.value = {};
     isEdit.value = true;
   };
 
   // 编辑编辑器
   const edit = row => {
-    console.log("🚀 ~ edit ~ row:", row);
     editRow.value = JSON.parse(JSON.stringify(row));
     isEdit.value = true;
   };
   // 删除编辑器
   const deleteItem = row => {
-    ideList.value = ideList.value.filter(item => item.id !== row.id);
-    if (row.isDefault) {
-      defaultIde.value = {};
-      window.services.setDefaultIde(JSON.stringify({}));
+    try {
+      ideList.value = ideList.value.filter(item => item.id !== row.id);
+      if (row.isDefault) {
+        defaultIde.value = {};
+        window.services.setDefaultIde(JSON.stringify({}));
+      }
+      window.services.updateIdeList(JSON.stringify(ideList.value));
+    } catch (error) {
+      console.error("删除编辑器失败:", error);
+      ElMessage.error(`删除编辑器失败: ${error.message || error}`);
     }
-    window.services.updateIdeList(JSON.stringify(ideList.value));
   };
 
   //   是否编辑

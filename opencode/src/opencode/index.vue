@@ -1,6 +1,5 @@
 <script setup>
   import { ElMessage } from "element-plus";
-  import { FolderOpened } from "@element-plus/icons-vue";
 
   // 项目列表
   let codeDirs = ref([]);
@@ -13,7 +12,7 @@
   // 当前编辑器选中的索引
   let selectedIdeIndex = ref(0);
   // 当前选中的项目
-  let currentItem = ref();
+  let currentItem = ref({});
   // 原始的项目列表
   let originalCodeDirs = ref([]);
   // 搜索文件
@@ -87,7 +86,6 @@
 
   // 键盘事件处理
   const handleKeydown = event => {
-    console.log("🚀 ~ handleKeydown ~ event:", event);
     const currentItem = getCurrentSelectedItem();
     currentItem.value = currentItem;
     if (!currentItem) return;
@@ -175,9 +173,8 @@
     try {
       // 调用服务打开项目
       window.services.openCodeWithIde(item.path, targetIde);
-
-      // ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
     } catch (error) {
+      console.error("打开项目失败:", error);
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
   };
@@ -190,8 +187,8 @@
     try {
       // 调用服务打开项目
       window.services.openCodeWithIde(item.path, defaultIde.value);
-      // ElMessage.success(`已使用 ${defaultIde.value.name} 打开项目`);
     } catch (error) {
+      console.error("打开项目失败:", error);
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
   };
