@@ -413,7 +413,7 @@ function getCommandForIde(ideName, idePath) {
       case "Trae":
         return `trae`;
       case "CodeBuddy":
-        return `"buddy`;
+        return `buddy`;
       case "Lingma":
         return `lingma`;
       case "Git Bash":
@@ -480,6 +480,13 @@ const updateIdeList = (ideList) => {
 const resetIdeList = () => {
   utools.dbStorage.removeItem("ideList");
   utools.dbStorage.removeItem("defaultIde");
+  let codeDirs = utools.dbStorage.getItem("codeDirs") || [];
+  codeDirs.forEach(item => {
+    item.ideId = "";
+    item.ideName = "";
+    item.ideId = "";
+  });
+  utools.dbStorage.setItem("codeDirs", codeDirs);
 }
 
 // 设置默认编辑器

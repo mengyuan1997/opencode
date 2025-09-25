@@ -46,6 +46,7 @@
   const resetIdeList = () => {
     ideList.value = [];
     window.services.resetIdeList();
+    defaultIde.value = {};
   };
   // 添加编辑器
   const addIde = () => {
