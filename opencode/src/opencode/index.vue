@@ -57,31 +57,40 @@
     const currentItem = getCurrentSelectedItem();
     if (!currentItem) return;
 
-    switch (event.key) {
-      case "Enter":
-        event.preventDefault();
-        enterCode(currentItem);
-        break;
-      case " ":
-        event.preventDefault();
-        spaceCode(currentItem);
-        break;
-      case "ArrowUp":
-        event.preventDefault();
-        handleArrowNavigation("up");
-        break;
-      case "ArrowDown":
-        event.preventDefault();
-        handleArrowNavigation("down");
-        break;
-      case "ArrowLeft":
-        event.preventDefault();
-        leftArrowCode(currentItem);
-        break;
-      case "ArrowRight":
-        event.preventDefault();
-        rightArrowCode(currentItem);
-        break;
+    if (!selectIde.value) {
+      switch (event.key) {
+        case "Enter":
+          event.preventDefault();
+          enterCode(currentItem);
+          break;
+        case " ":
+          event.preventDefault();
+          spaceCode(currentItem);
+          break;
+        case "ArrowUp":
+          event.preventDefault();
+          handleArrowNavigation("up");
+          break;
+        case "ArrowDown":
+          event.preventDefault();
+          handleArrowNavigation("down");
+          break;
+        case "ArrowLeft":
+          event.preventDefault();
+          leftArrowCode(currentItem);
+          break;
+        case "ArrowRight":
+          event.preventDefault();
+          rightArrowCode(currentItem);
+          break;
+      }
+    }else{
+      switch (event.key) {
+        case "ArrowLeft":
+          event.preventDefault();
+          leftArrowCode(currentItem);
+          break;
+      }
     }
   };
 
@@ -97,7 +106,6 @@
   };
   // 回车事件
   const enterCode = item => {
-
     // 确定要使用的IDE
     let targetIde = null;
 
@@ -141,13 +149,36 @@
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
   };
+
+  // 是否选择编辑器
+  let selectIde = ref(false);
+  // 需要打开的项目
+  let openItem = ref({});
+
   // 向右的箭头事件
   const rightArrowCode = item => {
     console.log("🚀 ~ rightArrowCode ~ item:", item);
+    selectIde.value = true;
+    openItem.value = item;
   };
   // 向左的箭头事件
   const leftArrowCode = item => {
     console.log("🚀 ~ leftArrowCode ~ item:", item);
+    selectIde.value = false;
+    openItem.value = {};
+  };
+
+  // 使用选中的编辑器打开
+  const selectIdeItem = item => {
+    try {
+      // 调用服务打开项目
+      window.services.openCodeWithIde(openItem.value.path, item);
+      leftArrowCode();
+
+      ElMessage.success(`已使用 ${item.name} 打开项目`);
+    } catch (error) {
+      ElMessage.error(`打开项目失败: ${error.message || error}`);
+    }
   };
 
   onMounted(() => {
@@ -185,6 +216,37 @@
   <div class="empty" v-else>
     <el-empty description="暂未添加项目，请先添加项目" />
   </div>
+
+  <!-- 编辑器弹框 -->
+  <el-dialog
+    v-model="selectIde"
+    title="选择编辑器"
+    :close-on-click-modal="false"
+    :show-close="false"
+    center
+    width="400"
+  >
+    <div class="selectIdeBox">
+      <div
+        class="ideItem"
+        v-for="item in ideList"
+        :key="item.id"
+        @click="selectIdeItem(item)"
+      >
+        <el-tag
+          :type="
+            openItem.ideId === item.id
+              ? 'primary'
+              : defaultIde.id === item.id
+              ? 'success'
+              : 'info'
+          "
+        >
+          {{ item.name }}
+        </el-tag>
+      </div>
+    </div>
+  </el-dialog>
 </template>
 <style lang="scss" scoped>
   .openCode {
@@ -231,6 +293,14 @@
           color: #464343;
         }
       }
+      .type {
+        font-size: 12px;
+        color: #464343;
+        border: 1px solid #464343;
+        border-radius: 5px;
+        padding: 5px;
+        margin-right: 10px;
+      }
       .ide {
         font-size: 16px;
         color: #464343;
@@ -240,5 +310,18 @@
   .empty {
     width: 100%;
     height: 500px;
+  }
+  .selectIdeBox {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    .ideItem {
+      margin-right: 10px;
+      margin-bottom: 10px;
+      padding: 4px 10px;
+      box-sizing: border-box;
+      cursor: pointer;
+    }
   }
 </style>
