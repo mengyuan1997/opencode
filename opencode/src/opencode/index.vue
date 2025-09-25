@@ -60,7 +60,6 @@
   const handleKeydown = event => {
     const currentItem = getCurrentSelectedItem();
     currentItem.value = currentItem;
-    console.log("🚀 ~ handleKeydown ~ currentItem.value:", currentItem.value);
     if (!currentItem) return;
 
     if (!selectIde.value) {
@@ -147,7 +146,7 @@
       // 调用服务打开项目
       window.services.openCodeWithIde(item.path, targetIde);
 
-      ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
+      // ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
     } catch (error) {
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
@@ -161,7 +160,7 @@
     try {
       // 调用服务打开项目
       window.services.openCodeWithIde(item.path, defaultIde.value);
-      ElMessage.success(`已使用 ${defaultIde.value.name} 打开项目`);
+      // ElMessage.success(`已使用 ${defaultIde.value.name} 打开项目`);
     } catch (error) {
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
@@ -175,7 +174,6 @@
     if (!currentItem.value?.id) {
       currentItem.value = codeDirs.value[selectedIndex.value];
     }
-    console.log("🚀 ~ rightArrowCode ~ item:", item);
     selectIde.value = true;
   };
   // 向左的箭头事件
@@ -191,8 +189,6 @@
 
   // 使用选中的编辑器打开
   const selectIdeItem = item => {
-    console.log("项目", currentItem.value);
-    console.log("编辑器", item);
     selectedIdeIndex.value = ideList.value.findIndex(e => e.id === item.id);
 
     try {
@@ -200,7 +196,6 @@
       window.services.openCodeWithIde(currentItem.value.path, item);
       leftArrowCode();
 
-      ElMessage.success(`已使用 ${item.name} 打开项目`);
     } catch (error) {
       ElMessage.error(`打开项目失败: ${error.message || error}`);
     }
