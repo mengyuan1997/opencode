@@ -411,11 +411,11 @@ function getCommandForIde(ideName, idePath) {
       case "HBuilder":
         return `"${idePath}"`;
       case "Trae":
-        return `"${idePath}"`;
+        return `trae`;
       case "CodeBuddy":
-        return `"${idePath}"`;
+        return `"buddy`;
       case "Lingma":
-        return `"${idePath}"`;
+        return `lingma`;
       case "Git Bash":
         return `"${idePath}"`;
       default:
