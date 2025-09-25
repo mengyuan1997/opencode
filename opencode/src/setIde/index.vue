@@ -167,24 +167,26 @@
 
   <!-- 弹框 -->
   <el-dialog v-model="isEdit" title="编辑编辑器" width="60%" center :destroy-on-close="true">
-    <el-form :model="editRow" label-width="120px">
-      <el-form-item label="名称">
-        <el-input v-model="editRow.name" placeholder="请输入编辑器名称" />
-      </el-form-item>
-      <el-form-item label="说明">
-        <el-input v-model="editRow.explanation" placeholder="请输入说明" />
-      </el-form-item>
-      <el-form-item label="命令">
-        <el-input v-model="editRow.command" placeholder="请输入启动命令" />
-      </el-form-item>
-      <el-form-item label="路径">
-        <el-input v-model="editRow.path" placeholder="请输入可执行文件路径" />
-      </el-form-item>
-      <el-form-item label="设为默认">
-        <el-switch v-model="editRow.isDefault" />
-        <span class="default-tip">设为默认编辑器后，未指定编辑器的项目将使用此编辑器打开</span>
-      </el-form-item>
-    </el-form>
+    <div class="dialog-content">
+      <el-form :model="editRow" label-width="60px" class="edit-ide-form">
+        <el-form-item label="名称">
+          <el-input v-model="editRow.name" placeholder="请输入编辑器名称" />
+        </el-form-item>
+        <el-form-item label="说明">
+          <el-input v-model="editRow.explanation" placeholder="请输入说明" />
+        </el-form-item>
+        <el-form-item label="命令">
+          <el-input v-model="editRow.command" placeholder="请输入启动命令" />
+        </el-form-item>
+        <el-form-item label="路径">
+          <el-input v-model="editRow.path" placeholder="请输入可执行文件路径" />
+        </el-form-item>
+        <el-form-item label="设为默认">
+          <el-switch v-model="editRow.isDefault" />
+          <span class="default-tip">设为默认编辑器后，未指定编辑器的项目将使用此编辑器打开</span>
+        </el-form-item>
+      </el-form>
+    </div>
     <template #footer>
       <div class="dialog-footer">
         <el-button @click="cancel">取消</el-button>
@@ -253,7 +255,7 @@
 
   .dialog-footer {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
     gap: 12px;
   }
 
@@ -261,5 +263,15 @@
     margin-left: 10px;
     color: #909399;
     font-size: 12px;
+  }
+
+  .dialog-content {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .edit-ide-form {
+    width: 90%;
   }
 </style>
