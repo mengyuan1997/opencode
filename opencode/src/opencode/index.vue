@@ -1,21 +1,85 @@
 <script setup>
+  import { ElMessage } from "element-plus";
+
   // 项目列表
   let codeDirs = ref([]);
   // ide列表
   let ideList = ref([]);
   // 默认编辑器
   let defaultIde = ref({});
+  // 当前选中的item索引
+  let selectedIndex = ref(0);
 
   const getCodeDirs = () => {
     codeDirs.value = window.services.getCodeDirList();
+    // 重置选中索引，确保不超出范围
+    if (codeDirs.value.length > 0 && selectedIndex.value >= codeDirs.value.length) {
+      selectedIndex.value = 0;
+    }
   };
-
+// 获取ide列表
   const getIdeList = () => {
     ideList.value = window.services.getIdeList();
   };
-
+// 获取默认编辑器
   const getDefaultIde = () => {
     defaultIde.value = window.services.getDefaultIde();
+  };
+
+  // 获取当前选中的item
+  const getCurrentSelectedItem = () => {
+    if (codeDirs.value.length === 0) return null;
+    return codeDirs.value[selectedIndex.value] || null;
+  };
+
+  // 上下箭头切换选中项
+  const handleArrowNavigation = (direction) => {
+    if (codeDirs.value.length === 0) return;
+
+    if (direction === 'up') {
+      selectedIndex.value = selectedIndex.value > 0 ? selectedIndex.value - 1 : codeDirs.value.length - 1;
+    } else if (direction === 'down') {
+      selectedIndex.value = selectedIndex.value < codeDirs.value.length - 1 ? selectedIndex.value + 1 : 0;
+    }
+  };
+
+  // 键盘事件处理
+  const handleKeydown = (event) => {
+    const currentItem = getCurrentSelectedItem();
+    if (!currentItem) return;
+
+    switch (event.key) {
+      case 'Enter':
+        event.preventDefault();
+        enterCode(currentItem);
+        break;
+      case ' ':
+        event.preventDefault();
+        spaceCode(currentItem);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        handleArrowNavigation('up');
+        break;
+      case 'ArrowDown':
+        event.preventDefault();
+        handleArrowNavigation('down');
+        break;
+      case 'ArrowLeft':
+        event.preventDefault();
+        leftArrowCode(currentItem);
+        break;
+      case 'ArrowRight':
+        event.preventDefault();
+        rightArrowCode(currentItem);
+        break;
+    }
+  };
+
+  // 点击item时更新选中状态
+  const handleItemClick = (item, index) => {
+    selectedIndex.value = index;
+    openCode(item);
   };
 
   // 打开项目
@@ -25,6 +89,39 @@
   // 回车事件
   const enterCode = item => {
     console.log("🚀 ~ enterCode ~ item:", item);
+
+    // 确定要使用的IDE
+    let targetIde = null;
+
+    // 1. 优先使用项目设置的IDE
+    if (item.ide && item.ideName) {
+      targetIde = {
+        id: item.ide,
+        name: item.ideName
+      };
+    }
+    // 2. 如果项目没有设置IDE，使用默认IDE
+    else if (defaultIde.value && defaultIde.value.id) {
+      targetIde = defaultIde.value;
+    }
+
+    // 3. 如果都没有设置，给出提示
+    if (!targetIde) {
+      console.warn("当前项目没有设置默认编辑器且未设置全局编辑器");
+      ElMessage.warning("当前项目没有设置默认编辑器且未设置全局编辑器");
+      return;
+    }
+
+    // 4. 使用确定的IDE打开项目
+    try {
+      console.log(`使用 ${targetIde.name} 打开项目: ${item.path}`);
+      // 调用服务打开项目
+      window.services.openCodeWithIde(item.path, targetIde.id);
+      ElMessage.success(`已使用 ${targetIde.name} 打开项目`);
+    } catch (error) {
+      console.error("打开项目失败:", error);
+      ElMessage.error(`打开项目失败: ${error.message || error}`);
+    }
   };
   // 空格事件
   const spaceCode = item => {
@@ -43,6 +140,14 @@
     getCodeDirs();
     getIdeList();
     getDefaultIde();
+
+    // 添加键盘事件监听
+    document.addEventListener('keydown', handleKeydown);
+  });
+
+  onUnmounted(() => {
+    // 组件卸载时移除事件监听器
+    document.removeEventListener('keydown', handleKeydown);
   });
 </script>
 
@@ -50,9 +155,10 @@
   <div class="openCode" v-if="codeDirs.length > 0">
     <div
       class="item"
-      v-for="item in codeDirs"
+      v-for="(item, index) in codeDirs"
       :key="item.id"
-      @click="openCode(item)"
+      :class="{ selected: selectedIndex === index }"
+      @click="handleItemClick(item, index)"
     >
       <div class="projectInfo">
         <div class="name" v-if="item.name">{{ item.name }}</div>
@@ -82,12 +188,26 @@
       padding: 0 20px;
       box-sizing: border-box;
       cursor: pointer;
+      transition: background-color 0.2s ease;
+
       &:nth-of-type(1) {
         border-top: 1px solid #ccc;
       }
+
       &:hover {
         background-color: #f5f5f5;
       }
+
+      // 选中状态样式
+      &.selected {
+        background-color: #e6f3ff;
+        border-left: 3px solid #409eff;
+
+        &:hover {
+          background-color: #d9ecff;
+        }
+      }
+
       .projectInfo {
         .name {
           font-size: 16px;

@@ -15,6 +15,8 @@ const {
   getDefaultIde
 } = require("./tools/setIde");
 
+
+const {openCodeWithIde} = require("./tools/opencode");
 // 通过 window 对象向渲染进程注入 nodejs 能力
 window.services = {
   // 设置代码目录
@@ -39,6 +41,9 @@ window.services = {
   setDefaultIde,
   // 获取当前默认编辑器
   getDefaultIde,
+
+  // 使用编辑器打开啊项目
+  openCodeWithIde,
 };
 
 // window.exports = {
