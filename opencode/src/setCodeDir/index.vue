@@ -1,7 +1,7 @@
 <script setup>
   import { ElMessage } from "element-plus";
   import { FolderOpened, Delete, Edit } from '@element-plus/icons-vue';
-  
+
   // 代码目录列表
   const codeDirs = ref([]);
   // 选择目录
@@ -196,7 +196,6 @@
             clearable
             no-data-text="暂无对应编辑器"
             filterable
-            style="width: 100%"
           >
             <el-option
               v-for="item in ideList"
@@ -282,7 +281,8 @@
 </style>
 <style>
   .ideSelect {
-    max-height: 240px !important;
+    max-height: 200px !important;
+    overflow-y: auto;
   }
 
   .el-table {
